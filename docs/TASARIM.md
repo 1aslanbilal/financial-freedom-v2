@@ -15,7 +15,7 @@ Yazı tipi Onest, rakamlar `tabular-nums`. Dokunma alanı en az 44 px. Üst ve a
 | Uyarı (turuncu) | `#B23C08` | `#FF9A6B` |
 
 ## Ekranlar
-- **Ekle** (açılış): ekranda rakam tuşu yok, tutar telefonun kendi sayı klavyesiyle yazılır (taslaktaki tuş takımı kullanılmıyor). Tutar, kısayollar, form ve Kaydet tek grup olarak dikeyde ortalanır. Klavye açıkken tutar ve Kaydet görünür kalır, alt gezinme gizlenir. İçerik: tutar, Market / Yemek / Ulaşım / Giyim / Tümü kısayolları, açıklama, ödeme yöntemi (varsayılan Banka Kartı). Kredi Kartı seçilince taksit: Peşin, 2, 3, 4, 5, 6, 9, 12. Girilen tutar toplamdır; önizleme aylık tutarı ve son taksit farkını gösterir.
+- **Ekle** (açılış): tutar, Market / Yemek / Ulaşım / Giyim / Tümü kısayolları, açıklama, ödeme yöntemi (varsayılan Banka Kartı). Kredi Kartı seçilince taksit: Peşin, 2, 3, 4, 5, 6, 9, 12. Girilen tutar toplamdır; önizleme aylık tutarı ve son taksit farkını gösterir. Açıklama yazılırken (klavye açık) ekrandaki rakam tuşları, kısayollar ve alt gezinme gizlenir; tutar, açıklama, ödeme ve Kaydet klavyenin üstünde tam görünür. Klavye kapanınca hepsi geri gelir.
 - **Bu ay**: toplam ve bütçe farkı, Gelir ve Yıllık özet düğmeleri, biriken harcama grafiği (bütçe aşımı turuncu, ileri tarihli ödemeler noktalı), birikim / hedef, son hareketler, ayı büyüten üç harcama.
 - **Gelir**: alttan panel. "Sadece bu ay" veya "Bundan sonra hep" (yıl sonuna kadar).
 - **Yıllık özet**: her ay tek sütun, altta harcama üstte birikim. Aya dokununca gelir, harcama, birikim ve oran. Çizgi grafik istenmiyor.
