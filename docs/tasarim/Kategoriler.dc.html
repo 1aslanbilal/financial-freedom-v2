@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kategoriler</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+*{scrollbar-width:none}
+.tema button,.tema input{font-family:inherit;color:inherit}
+.tema button:active{transform:scale(.97)}
+.tema :focus-visible{outline:3px solid #7C90FF;outline-offset:2px}
+.acik{--bg:#F3F4F6;--sf:#FFFFFF;--so:#E5E7EC;--ink:#15181F;--mu:#565C69;--ln:#E3E5EA;--ac:#2F4BE0;--as:#BFC9F6;--ov:#B23C08;--os:#F8D3C0;--gd:#0A6B47;--gf:#12875A;--iv:#15181F;--it:#FFFFFF}
+.koyu{--bg:#101217;--sf:#1C1F27;--so:#2D313C;--ink:#F2F3F6;--mu:#A8AEBC;--ln:#30343F;--ac:#94A5FF;--as:#39457F;--ov:#FF9A6B;--os:#5A2E1C;--gd:#63D6A4;--gf:#38B881;--iv:#F2F3F6;--it:#15181F}
+</style>
+</helmet>
+<div class="tema {{tema}}" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--ink); font-family: Onest, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 54px 20px 8px; display: flex; align-items: center; justify-content: space-between; flex: none"><h1 style="margin: 0; font-size: 22px; font-weight: 700">Kategoriler</h1><button style="border: 0; cursor: pointer; height: 44px; padding: 0 16px; border-radius: 22px; background: var(--sf); font-size: 15px; font-weight: 600">Aralık</button></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><section style="flex: none"><h2 style="margin: 0 0 6px; font-size: 16px; font-weight: 700; color: {{g.color}}">{{g.title}}</h2>
+<div style="background: var(--sf); border-radius: 20px; padding: 2px 16px">
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3"><div style="border-top: {{r.sep}}">
+<button onClick="{{r.toggle}}" aria-expanded="{{r.open}}" style="border: 0; cursor: pointer; display: block; width: 100%; padding: 11px 0 12px; background: transparent; text-align: left">
+<span style="display: flex; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 600"><span>{{r.name}}</span><span>{{r.spent}}</span></span>
+<sc-if value="{{r.hasBudget}}" hint-placeholder-val="{{ true }}"><span style="display: block; height: 6px; margin: 7px 0 5px; border-radius: 3px; background: var(--so); overflow: hidden"><span style="display: block; height: 6px; width: {{r.pct}}; background: {{r.bar}}"></span></span></sc-if>
+<span style="display: block; font-size: 13px; color: {{r.noteColor}}">{{r.note}}</span></button>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 2px 0 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 14px"><span style="font-weight: 600">{{pick}}</span><span style="color: var(--mu)">{{avg}}</span></div>
+<div style="display: flex; gap: 3px; margin-top: 6px"><sc-for list="{{bars}}" as="b" hint-placeholder-count="12"><button onClick="{{b.pick}}" aria-label="{{b.aria}}" style="border: 0; cursor: pointer; flex: 1; min-width: 0; height: 116px; padding: 0; background: transparent; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px"><span style="display: block; height: {{b.h}}; border-radius: 5px 5px 2px 2px; background: {{b.bg}}"></span><span style="font-size: 11px; font-weight: {{b.w}}; text-align: center">{{b.l}}</span></button></sc-for></div>
+<div style="margin-top: 8px"><sc-for list="{{recs}}" as="e" hint-placeholder-count="5"><div style="display: flex; justify-content: space-between; align-items: center; height: 34px; font-size: 14px"><span>{{e.n}} <span style="color: var(--mu)">{{e.d}}</span></span><span style="font-weight: 600">{{e.a}}</span></div></sc-for></div>
+</div></sc-if></div></sc-for>
+</div></section></sc-for>
+<button style="border: 0; cursor: pointer; flex: none; height: 52px; border: 2px dashed var(--mu); border-radius: 20px; background: transparent; font-size: 16px; font-weight: 600">Yeni kategori ekle</button>
+</div>
+<nav style="height: 76px; flex: none; box-sizing: border-box; padding: 6px 12px 18px; background: var(--sf); border-top: 1px solid var(--ln); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))"><a href="{{h.ekle}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 12px; font-weight: 500; color: var(--mu)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; flex: none"><path d="M12 5v14M5 12h14"></path></svg>Ekle</a><a href="{{h.buay}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 12px; font-weight: 500; color: var(--mu)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; flex: none"><path d="M3 18l6-6 4 3 8-10"></path></svg>Bu ay</a><a href="{{h.kat}}" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 12px; font-weight: 700; color: var(--ink)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display: block; flex: none"><path d="M4 6h16M4 12h11M4 18h6"></path></svg>Kategoriler</a><a href="{{h.yak}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 12px; font-weight: 500; color: var(--mu)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; flex: none"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>Yaklaşan</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"koyu": {"editor": "boolean", "default": false}, "acik": {"editor": null, "default": null}, "$preview": {"width": 390, "height": 844}}'>
+const h = koyu => { const p = koyu ? 'Koyu' : ''; return { ekle: (koyu ? 'KoyuEkle' : 'Main') + '.dc.html', buay: p + 'BuAy.dc.html', kat: p + 'Kategoriler.dc.html', yak: p + 'Yaklasan.dc.html', yil: p + 'Yil.dc.html', gelir: p + 'Gelir.dc.html' }; };
+const tl = (n) => Math.round(n).toLocaleString('tr-TR') + ' ₺';
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { open: p.acik || null, i: 11 }; }
+renderVals() {
+const koyu = this.state.koyu ?? !!this.props.koyu;
+const S = {"Kredi Kart Borcu":[1900,1600,2500,1500,2300,2000,1500,2300,1400,2100,1500,0],"Elektrik, Su, Doğalgaz":[1300,1800,2400,1300,1500,2100,2500,2000,1700,2600,1200,2000],"İnternet & Telefon":[1400,900,800,800,1000,1400,800,1200,1300,1000,1200,1000],"Market & Gıda":[7300,7300,8600,12900,10600,9600,12000,10800,9400,13900,13000,12000],"Ulaşım":[2400,3200,3100,3900,3600,2500,4200,2100,2800,3600,2200,3000],"Sağlık & İlaç":[1500,900,1700,1800,1600,2000,1300,1700,1600,1600,1400,2500],"Sigorta & Vergi":[2900,3100,2200,2500,1500,2600,2500,3100,2800,1900,2000,2000],"Diğer":[2600,1400,2200,1700,1600,1500,2700,1600,1800,2100,2900,2000],"Yemek & Kafe":[3000,4300,4700,5900,5600,5800,3700,4200,4000,5900,6100,8000],"Eğlence & Etkinlik":[1100,1100,1200,1200,1500,1600,1200,900,1400,1300,1600,500],"Giyim & Aksesuar":[4100,3500,3000,3300,3400,1900,4000,3700,3900,3700,2700,3300],"Hobi & Spor":[2100,1500,2500,1500,1500,1700,1600,2000,1400,1400,1600,1500],"Abonelikler":[800,1000,700,1500,1200,800,900,1000,1000,800,1400,1200],"Aile":[2600,1800,1900,1300,1300,1600,1500,2400,1400,1200,2600,0],"Seyahat":[0,0,1500,0,0,3000,34000,2000,0,0,0,8000],"Kişisel Bakım":[1400,1200,1400,1000,900,1400,1600,1400,1400,1400,1300,1000],"Ev & Teknoloji":[1500,1900,1700,1200,1200,1500,1500,2200,2600,1800,2500,24000]};
+const B = {"Kredi Kart Borcu":3000,"Elektrik, Su, Doğalgaz":2500,"İnternet & Telefon":1500,"Market & Gıda":15000,"Ulaşım":4000,"Sağlık & İlaç":2000,"Sigorta & Vergi":3000,"Diğer":3000,"Yemek & Kafe":6000,"Eğlence & Etkinlik":2000,"Giyim & Aksesuar":4000,"Hobi & Spor":3000,"Abonelikler":1500,"Aile":0,"Seyahat":8000,"Kişisel Bakım":1500,"Ev & Teknoloji":0};
+const R = {"Market & Gıda":[["Fırın",23,100],["Market",20,1400],["Manav",18,500]],"Yemek & Kafe":[["Restoran",24,900],["Kahve",22,200]]};
+const M = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const o = this.state.open, i = this.state.i, v = S[o] || S['Market & Gıda'], mx = Math.max(...v);
+const names = Object.keys(S).filter((n) => S[n][11] > 0).sort((a, b) => S[b][11] - S[a][11]);
+const mk = (l) => l.map((name, k) => { const s = S[name][11], b = B[name], over = b && s > b; return { name, spent: tl(s), open: o === name, hasBudget: !!b, pct: Math.min(100, Math.round(s / (b || 1) * 100)) + '%', bar: over ? 'var(--ov)' : 'var(--ac)', note: !b ? 'Bütçe belirlenmedi' : over ? tl(s - b) + ' aşıldı, bütçe ' + tl(b) : s === b ? 'Bütçenin tamamı kullanıldı' : tl(b - s) + ' kaldı', noteColor: over ? 'var(--ov)' : 'var(--mu)', sep: k ? '1px solid var(--ln)' : '0', toggle: () => this.setState({ open: o === name ? null : name, i: 11 }) }; });
+return { tema: koyu ? 'koyu' : 'acik', h: h(koyu),
+groups: [{ title: 'Bütçeyi aşanlar', color: 'var(--ov)', rows: mk(names.filter((n) => B[n] && S[n][11] > B[n])) }, { title: 'Bütçesiz', color: 'var(--ink)', rows: mk(names.filter((n) => !B[n])) }, { title: 'Bütçe içinde', color: 'var(--ink)', rows: mk(names.filter((n) => B[n] && S[n][11] <= B[n])) }],
+pick: M[i] + ' ' + tl(v[i]), avg: 'Aylık ortalama ' + tl(v.reduce((a, b) => a + b, 0) / 12),
+bars: v.map((x, k) => ({ l: M[k], aria: M[k] + ' ' + tl(x), h: Math.max(3, Math.round(x / mx * 92)) + 'px', bg: k === i ? 'var(--ac)' : 'var(--as)', w: k === i ? 700 : 500, pick: () => this.setState({ i: k }) })),
+recs: i === 11 ? (R[o] || []).map(([n, d, a]) => ({ n, d: d + ' Aralık', a: tl(a) })) : [] };
+}
+}
+</script>
+</body>
+</html>

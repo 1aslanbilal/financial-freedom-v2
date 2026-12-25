@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gelir düzenleme</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+*{scrollbar-width:none}
+.tema button,.tema input{font-family:inherit;color:inherit}
+.tema button:active{transform:scale(.97)}
+.tema :focus-visible{outline:3px solid #7C90FF;outline-offset:2px}
+.acik{--bg:#F3F4F6;--sf:#FFFFFF;--so:#E5E7EC;--ink:#15181F;--mu:#565C69;--ln:#E3E5EA;--ac:#2F4BE0;--as:#BFC9F6;--ov:#B23C08;--os:#F8D3C0;--gd:#0A6B47;--gf:#12875A;--iv:#15181F;--it:#FFFFFF}
+.koyu{--bg:#101217;--sf:#1C1F27;--so:#2D313C;--ink:#F2F3F6;--mu:#A8AEBC;--ln:#30343F;--ac:#94A5FF;--as:#39457F;--ov:#FF9A6B;--os:#5A2E1C;--gd:#63D6A4;--gf:#38B881;--iv:#F2F3F6;--it:#15181F}
+</style>
+</helmet>
+<div class="tema {{tema}}" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #4B4F5A; color: var(--ink); font-family: Onest, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; overflow: hidden">
+<div aria-hidden="true" style="height: 104px; flex: none"></div>
+<div style="flex: 1; background: var(--sf); border-radius: 28px 28px 0 0; padding: 18px 20px 30px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 22px; font-weight: 700">Aralık geliri</h1><a href="{{h.buay}}" aria-label="Kapat" style="width: 44px; height: 44px; border-radius: 22px; background: var(--bg); display: flex; align-items: center; justify-content: center; color: var(--ink)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display: block; flex: none"><path d="M6 6l12 12M18 6L6 18"></path></svg></a></div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px"><div aria-live="polite" style="font-size: 54px; font-weight: 700; letter-spacing: -2px; line-height: 1">{{amount}} ₺</div><div style="font-size: 15px; color: var(--mu)">{{result}}</div></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 3px; background: var(--bg); border-radius: 14px"><button onClick="{{one}}" style="border: 0; cursor: pointer; height: 44px; border-radius: 11px; background: {{b1}}; font-size: 15px; font-weight: 600">Sadece Aralık</button><button onClick="{{all}}" style="border: 0; cursor: pointer; height: 44px; border-radius: 11px; background: {{b2}}; font-size: 15px; font-weight: 600">Bundan sonra hep</button></div>
+<div style="padding: 14px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px"><sc-for list="{{keys}}" as="k" hint-placeholder-count="12"><button onClick="{{k.press}}" aria-label="{{k.aria}}" style="border: 0; cursor: pointer; height: 54px; border-radius: 14px; background: transparent; font-size: 25px; font-weight: 600">{{k.label}}</button></sc-for></div>
+<a href="{{h.buay}}" style="height: 54px; border-radius: 27px; background: var(--iv); color: var(--it); font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">Kaydet</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"koyu": {"editor": "boolean", "default": false}, "$preview": {"width": 390, "height": 844}}'>
+const h = koyu => { const p = koyu ? 'Koyu' : ''; return { ekle: (koyu ? 'KoyuEkle' : 'Main') + '.dc.html', buay: p + 'BuAy.dc.html', kat: p + 'Kategoriler.dc.html', yak: p + 'Yaklasan.dc.html', yil: p + 'Yil.dc.html', gelir: p + 'Gelir.dc.html' }; };
+const tl = (n) => Math.round(n).toLocaleString('tr-TR') + ' ₺';
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { a: '100000', all: false }; }
+renderVals() {
+const koyu = this.state.koyu ?? !!this.props.koyu;
+const s = this.state, n = Number(s.a) || 0, left = n - 72000;
+const press = (k) => () => this.setState((st) => ({ a: k === 'del' ? st.a.slice(0, -1) : (st.a + k).replace(/^0+/, '').slice(0, 8) }));
+return { tema: koyu ? 'koyu' : 'acik', h: h(koyu), amount: n.toLocaleString('tr-TR'),
+result: !n ? 'Gelir tutarını gir' : left >= 0 ? 'Tasarruf oranı %' + Math.round(left / n * 100) + ' olur' : 'Harcaman bu geliri ' + tl(-left) + ' aşıyor',
+one: () => this.setState({ all: false }), all: () => this.setState({ all: true }), b1: s.all ? 'transparent' : 'var(--sf)', b2: s.all ? 'var(--sf)' : 'transparent',
+keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del'].map((k) => ({ label: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Sil' : k, press: press(k) })) };
+}
+}
+</script>
+</body>
+</html>

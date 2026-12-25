@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yıllık özet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+*{scrollbar-width:none}
+.tema button,.tema input{font-family:inherit;color:inherit}
+.tema button:active{transform:scale(.97)}
+.tema :focus-visible{outline:3px solid #7C90FF;outline-offset:2px}
+.acik{--bg:#F3F4F6;--sf:#FFFFFF;--so:#E5E7EC;--ink:#15181F;--mu:#565C69;--ln:#E3E5EA;--ac:#2F4BE0;--as:#BFC9F6;--ov:#B23C08;--os:#F8D3C0;--gd:#0A6B47;--gf:#12875A;--iv:#15181F;--it:#FFFFFF}
+.koyu{--bg:#101217;--sf:#1C1F27;--so:#2D313C;--ink:#F2F3F6;--mu:#A8AEBC;--ln:#30343F;--ac:#94A5FF;--as:#39457F;--ov:#FF9A6B;--os:#5A2E1C;--gd:#63D6A4;--gf:#38B881;--iv:#F2F3F6;--it:#15181F}
+</style>
+</helmet>
+<div class="tema {{tema}}" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--ink); font-family: Onest, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 54px 20px 0; display: flex; align-items: center; gap: 12px; flex: none"><a href="{{h.buay}}" aria-label="Bu aya dön" style="width: 44px; height: 44px; border-radius: 22px; background: var(--sf); color: var(--ink); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display: block; flex: none"><path d="M15 5l-7 7 7 7"></path></svg></a><h1 style="margin: 0; font-size: 22px; font-weight: 700">2026 özeti</h1></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 10px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="flex: none"><div style="font-size: 44px; font-weight: 700; letter-spacing: -1.5px; line-height: 1.1">631.400 ₺</div><div style="margin-top: 4px; font-size: 16px; font-weight: 600; color: var(--mu)">biriktirdin, gelirinin %53’i</div></div>
+<section style="flex: none; background: var(--sf); border-radius: 20px; padding: 14px 16px; padding: 12px 12px 10px">
+<div style="position: relative; height: 262px">
+<sc-for list="{{ax}}" as="g" hint-placeholder-count="5"><div style="position: absolute; left: 0; right: 0; bottom: {{g.b}}; height: 0; border-top: {{g.line}}"><span style="position: absolute; left: 0; top: -17px; font-size: 12px; font-weight: {{g.w}}; color: {{g.c}}">{{g.l}}</span></div></sc-for>
+<div style="position: absolute; left: 38px; right: 0; top: 0; bottom: 0; display: flex">
+<sc-for list="{{m}}" as="b" hint-placeholder-count="12"><button onClick="{{b.pick}}" aria-label="{{b.aria}}" aria-pressed="{{b.on}}" style="border: 0; cursor: pointer; position: relative; flex: 1; min-width: 0; padding: 0; background: transparent">
+<span style="position: absolute; left: 3px; right: 3px; bottom: 24px; height: {{b.eh}}; border-radius: 2px; background: var(--ac); opacity: {{b.op}}"></span><span style="position: absolute; left: 3px; right: 3px; bottom: {{b.gy}}; height: {{b.gh}}; border-radius: 4px 4px 2px 2px; background: var(--gf); opacity: {{b.op}}"></span>
+<span style="position: absolute; left: 0; right: 0; bottom: 0; height: 18px; line-height: 18px; border-radius: 6px; text-align: center; font-size: 11px; font-weight: 600; background: {{b.lb}}; color: {{b.lc}}">{{b.l}}</span></button></sc-for>
+</div></div>
+<div style="display: flex; gap: 16px; margin-top: 10px; font-size: 13px; color: var(--mu)"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: var(--gf)"></span>Birikim</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: var(--ac)"></span>Harcama</span><span>Bin ₺, toplam boy gelirin</span></div>
+</section>
+<section aria-live="polite" style="flex: none; background: var(--sf); border-radius: 20px; padding: 14px 16px"><div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 17px; font-weight: 700">{{s.name}}</h2><span style="font-size: 15px; font-weight: 600; color: {{s.color}}">Tasarruf {{s.rate}}</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px"><div><div style="font-size: 13px; color: var(--mu)">Gelir</div><div style="font-size: 16px; font-weight: 600">{{s.g}}</div></div><div><div style="font-size: 13px; color: var(--mu)">Harcama</div><div style="font-size: 16px; font-weight: 600; color: var(--ac)">{{s.h}}</div></div><div><div style="font-size: 13px; color: var(--mu)">Birikim</div><div style="font-size: 16px; font-weight: 600; color: var(--gd)">{{s.b}}</div></div></div></section>
+<section style="flex: none; background: var(--sf); border-radius: 20px; padding: 14px 16px; padding-top: 6px; padding-bottom: 6px"><div style="display: flex; justify-content: space-between; align-items: center; height: 38px; font-size: 15px;"><span>Aylık ortalama harcama</span><span style="font-weight: 600">47.383 ₺</span></div><div style="display: flex; justify-content: space-between; align-items: center; height: 38px; font-size: 15px; border-top: 1px solid var(--ln)"><span>En çok biriktirdiğin ay</span><span style="font-weight: 600">Şubat, 63.500 ₺</span></div><div style="display: flex; justify-content: space-between; align-items: center; height: 38px; font-size: 15px; border-top: 1px solid var(--ln)"><span>En az biriktirdiğin ay</span><span style="font-weight: 600">Temmuz, 22.500 ₺</span></div></section>
+</div>
+<nav style="height: 76px; flex: none; box-sizing: border-box; padding: 6px 12px 18px; background: var(--sf); border-top: 1px solid var(--ln); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))"><a href="{{h.ekle}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 12px; font-weight: 500; color: var(--mu)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; flex: none"><path d="M12 5v14M5 12h14"></path></svg>Ekle</a><a href="{{h.buay}}" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 12px; font-weight: 700; color: var(--ink)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display: block; flex: none"><path d="M3 18l6-6 4 3 8-10"></path></svg>Bu ay</a><a href="{{h.kat}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 12px; font-weight: 500; color: var(--mu)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; flex: none"><path d="M4 6h16M4 12h11M4 18h6"></path></svg>Kategoriler</a><a href="{{h.yak}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 12px; font-weight: 500; color: var(--mu)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; flex: none"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>Yaklaşan</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"koyu": {"editor": "boolean", "default": false}, "$preview": {"width": 390, "height": 844}}'>
+const h = koyu => { const p = koyu ? 'Koyu' : ''; return { ekle: (koyu ? 'KoyuEkle' : 'Main') + '.dc.html', buay: p + 'BuAy.dc.html', kat: p + 'Kategoriler.dc.html', yak: p + 'Yaklasan.dc.html', yil: p + 'Yil.dc.html', gelir: p + 'Gelir.dc.html' }; };
+const tl = (n) => Math.round(n).toLocaleString('tr-TR') + ' ₺';
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { i: 7 }; }
+renderVals() {
+const koyu = this.state.koyu ?? !!this.props.koyu;
+const G = [100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000];
+const E = [37900, 36500, 42100, 43300, 40300, 43000, 77500, 44600, 39900, 46300, 45200, 72000];
+const N = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const i = this.state.i, k = 226 / 110000, ok = (j) => (G[j] - E[j]) / G[j] >= .5;
+return { tema: koyu ? 'koyu' : 'acik', h: h(koyu),
+ax: [0, 25, 50, 75, 100].map((v) => ({ b: Math.round(24 + v * 1000 * k) + 'px', l: v ? String(v) : '', line: '1px solid var(--ln)', c: 'var(--mu)', w: 500 })),
+m: N.map((n, j) => ({ l: n.slice(0, 3), on: j === i, op: j === i ? 1 : .55, eh: Math.round(E[j] * k) + 'px', gy: Math.round(26 + E[j] * k) + 'px', gh: Math.max(4, Math.round((G[j] - E[j]) * k) - 2) + 'px', lb: j === i ? 'var(--iv)' : 'transparent', lc: j === i ? 'var(--it)' : 'var(--mu)', aria: n + ', harcama ' + tl(E[j]) + ', birikim ' + tl(G[j] - E[j]), pick: () => this.setState({ i: j }) })),
+s: { name: N[i], g: tl(G[i]), h: tl(E[i]), b: tl(G[i] - E[i]), rate: '%' + Math.round((G[i] - E[i]) / G[i] * 100), color: ok(i) ? 'var(--gd)' : 'var(--ov)' } };
+}
+}
+</script>
+</body>
+</html>
