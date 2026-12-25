@@ -14,13 +14,13 @@ Her görev ayrı bir dalda yapılır, onaydan sonra `main`'e alınır.
 Yıllık özet, Kategoriler, Yaklaşan, Ayarlar (mock veriyle). Yıllık özet ve Kategoriler'de yıl seçici; örnek veri iki yıl içerir.
 
 ## 3. Apps Script okuma uç noktası
-`action: "veri"`, `yil` parametresiyle: o yılın kayıtları, gelirleri, bütçeler ve kayıt bulunan yılların listesi. Geçmiş yılın kayıtları `📦 {yıl} Kayıtlar`, gelirleri `📦 {yıl} Özet` sekmesinden okunur. Eylem gelmezse bugünkü kayıt davranışı aynen sürer. Mevcut kodu kullanıcıdan iste.
+`action: "veri"`, `yil` parametresiyle: o yılın kayıtları, gelirleri, bütçeler ve kayıt bulunan yılların listesi. Kayıtlar `📝 Harcama Kayıt`tan, gelirler `💵 Gelirler`den okunur. Eylem gelmezse bugünkü kayıt davranışı aynen sürer. Mevcut kodu kullanıcıdan iste.
 
 ## 4. Gerçek veri ve çevrimdışı kayıt
 Anahtar ekranı, API bağlantısı, IndexedDB kuyruğu. Tekrar kontrolü bugün 6 saatlik önbellekte; işlenen `rid` değerlerini kalıcı sakla ki geç giden kayıt iki kez yazılmasın.
 
 ## 5. Gelir düzenleme
-Dashboard'daki ayın gelir hücresi; o ay seçiliyse Aylık Bütçe C7 de güncellenir.
+`💵 Gelirler` sekmesinde ilgili yıl ve ayın hücresine yazar. Dashboard ve Aylık Bütçe kendiliğinden güncellenir.
 
 ## Sonra
 Yeni kategori ekleme (bütçe satırı, formül ve açılır liste birlikte), web bildirimi, İngilizce (`i18n/en.js` ve Ayarlar'da dil seçimi).

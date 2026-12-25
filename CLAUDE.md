@@ -18,13 +18,14 @@ Tek kullanıcılı kişisel harcama uygulaması. iPhone ana ekranına ve Mac Doc
 - `📝 Harcama Kayıt`: veri 6. satırdan başlar. A boş, B tarih, C açıklama, D kategori, E tutar, F ödeme, G not.
 - D ve F sütunlarında katı açılır liste var. Listede olmayan bir değer yazılırsa Apps Script hata verir.
 - Taksit notu: `Taksit k/n · #KOD`. Eski kayıtlarda `(1/9) Taksit` gibi biçimler de var.
-- `📅 Aylık Bütçe`: bütçeler B12:C19 ve B23:C31. C7 seçili ayın geliri, I2 seçili ay. Satırları adla bul, sabit adres kullanma.
+- `📅 Aylık Bütçe`: bütçeler B12:C19 ve B23:C31. C7 (seçili ayın geliri) formüldür, yazma. Satırları adla bul, sabit adres kullanma.
 - Ad farkları: `Ulaşım (Akbil/Benzin)` = `Ulaşım`, `Diğer Zorunlu` = `Diğer`, `Abonelikler (...)` = `Abonelikler`. Adlardaki sondaki boşlukları kırp.
-- `📊 Dashboard`: B18:B29 ay adı, C18:C29 elle girilen aylık gelir, D:F formül. Formül hücrelerine yazma.
-- `📝 Harcama Kayıt` ve `📊 Dashboard` yalnızca içinde bulunulan yılı (ve ileri tarihli taksitleri) tutar. Yıl kapanınca eski kayıtlar buradan çıkar, yeni yıl 6. satırdan başlar.
-- Kapanan yıl aynı dosyada sabit değerlerle durur: `📦 {yıl} Kayıtlar` (Harcama Kayıt ile aynı sütunlar), `📦 {yıl} Özet` (aylık gelir, gider, birikim ve kategori tablosu), `📦 {yıl} Analiz` (grafikler). İlk arşiv 2 Ocak 2027'de 2026 için oluşturulacak.
-- Yıl seçici, içinde bulunulan yılı ve `📦 {yıl} Kayıtlar` sekmesi olan yılları listeler. Arşiv yılları salt okunurdur, yeni kayıt oraya yazılmaz. Arşiv eksikse ekran bunu açıkça söyler, 0 ₺ göstermez.
-- Yılı aşan bir taksitin eski ayları arşivde, kalanları Harcama Kayıt'tadır. `#KOD` ile birleştir.
+- `💵 Gelirler`: aylık gelirin tek kaynağı. C4:H4 yıllar, B5:B16 aylar, kesişim gelir. Yılı ve ayı başlıktan bul. Boş hücre "gelir girilmedi" demektir, 0 ₺ diye gösterme.
+- `📊 Dashboard`: tamamı formül, seçili yılı gösterir. Hiçbir hücresine yazma.
+- Bütün yılların kayıtları `📝 Harcama Kayıt` içinde kalır; taşınmaz, silinmez. Yıl tarihten süzülür. Yıl seçici kayıtlarda bulunan yılları listeler.
+- `Aylık Bütçe` I2 kullanıcının Sheet'teki görünüm seçimidir (metin, `AA.YYYY`). Uygulama onu okumaz ve değiştirmez, toplamları kayıtlardan kendisi hesaplar.
+- Bütçeler yıla göre ayrılmaz; tek liste bütün yıllar için geçerlidir.
+- Apps Script, kayıt sekmesini adında "Harcama" geçen ilk sekme olarak bulur. Bu kelimeyi taşıyan başka sekme açma.
 
 ## Dil
 Uygulama şimdilik yalnızca Türkçe, ama ikinci dil sonradan ekranlara dokunmadan eklenebilmeli.
