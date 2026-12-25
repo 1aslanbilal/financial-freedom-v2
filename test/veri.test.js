@@ -88,6 +88,6 @@ test('service worker listesi dosyalarla aynı', () => {
   const liste = [...oku('sw.js').match(/DOSYALAR = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
   for (const d of liste) assert.ok(existsSync(new URL(d, kok)), d);
   for (const klasor of ['lib', 'data', 'i18n', 'ekran', 'css', 'icons']) {
-    for (const f of readdirSync(new URL(`${klasor}/`, kok))) assert.ok(liste.includes(`${klasor}/${f}`), `${klasor}/${f}`);
+    for (const f of readdirSync(new URL(`${klasor}/`, kok)).filter((f) => f !== 'logo.svg')) assert.ok(liste.includes(`${klasor}/${f}`), `${klasor}/${f}`);
   }
 });

@@ -105,7 +105,7 @@ export default {
   'kisayol.market': 'Market',
   'kisayol.yemek': 'Yemek',
   'kisayol.ulasim': 'Ulaşım',
-  'kisayol.saglik': 'Sağlık',
+  'kisayol.giyim': 'Giyim',
 
   'odeme.banka': 'Banka Kartı',
   'odeme.kredi': 'Kredi Kartı',

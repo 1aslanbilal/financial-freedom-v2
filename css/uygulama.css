@@ -49,10 +49,11 @@ h2 { font-size: 17px; font-weight: 700; }
 .hap input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 .hap:focus-within { outline: 3px solid #7C90FF; outline-offset: 2px; }
 .hap:not(:has(:focus-visible)) { outline: 0; }
-.tutar-alani { flex: 1 0 auto; min-height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-.tutar { font-size: 58px; font-weight: 700; letter-spacing: -2px; line-height: 1; white-space: nowrap; }
+/* Tutar, alanın boyuna ve enine göre küçülür; hiçbir zaman kesilmez. */
+.tutar-alani { flex: 1 0 auto; min-height: 88px; padding: 0 20px; container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.tutar { font-size: 58px; font-size: min(58px, 100cqh - 26px, 100cqi / (var(--harf) * .6)); font-weight: 700; letter-spacing: -2px; line-height: 1; white-space: nowrap; }
 .tutar.bos { opacity: .45; }
-.ipucu { min-height: 18px; font-size: 14px; font-weight: 500; color: var(--mu); text-align: center; }
+.ipucu { min-height: 18px; font-size: 14px; font-size: min(14px, 100cqi / (var(--harf) * .5)); font-weight: 500; color: var(--mu); text-align: center; white-space: nowrap; }
 .kisayollar { flex: none; padding: 0 16px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .kisayollar button { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; }
 .kisayollar .daire { width: 54px; height: 54px; background: var(--sf); }
@@ -79,9 +80,14 @@ h2 { font-size: 17px; font-weight: 700; }
 .ana-dugme[aria-disabled="true"] { background: var(--so); color: var(--mu); cursor: default; }
 @media (max-height: 700px) {
   .tutar-alani { min-height: 72px; }
-  .tutar { font-size: 48px; }
   .tuslar button { height: 44px; }
 }
+
+/* Açıklama yazılırken (ekran/klavye.js). Yükseklik ve üst konum visualViewport'tan gelir. */
+body.klavye { position: fixed; left: 0; right: 0; }
+.klavye #gezinme, .klavye .kisayollar, .klavye .tuslar { display: none; }
+.klavye .tutar-alani { flex: 1 1 0; min-height: 50px; }
+.klavye .form { margin-top: 4px; }
 
 /* Bu ay */
 .ay-sec { display: flex; align-items: center; gap: 2px; margin-left: -12px; }

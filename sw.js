@@ -8,7 +8,7 @@ const DOSYALAR = [
   'i18n/index.js', 'i18n/tr.js',
   'data/index.js', 'data/mock.js', 'data/api.js',
   'lib/eslesme.js', 'lib/grafik.js', 'lib/ozet.js', 'lib/taksit.js', 'lib/tarih.js', 'lib/tutar.js',
-  'ekran/ortak.js', 'ekran/ekle.js', 'ekran/buay.js', 'ekran/ayarlar.js', 'ekran/yakinda.js',
+  'ekran/ortak.js', 'ekran/klavye.js', 'ekran/ekle.js', 'ekran/buay.js', 'ekran/ayarlar.js', 'ekran/yakinda.js',
 ];
 
 self.addEventListener('install', (e) => {

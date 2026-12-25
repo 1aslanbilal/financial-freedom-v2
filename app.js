@@ -27,6 +27,7 @@ gezinme.append(...baglantilar);
 function goster() {
   const ad = Object.hasOwn(EKRANLAR, location.hash.slice(1)) ? location.hash.slice(1) : 'ekle';
   document.querySelectorAll('dialog').forEach((d) => d.close());
+  acik?.kapat?.();
   acik = EKRANLAR[ad]();
   alan.replaceChildren(acik.kok);
   SEKMELER.forEach((s, i) => {

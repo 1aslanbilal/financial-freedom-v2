@@ -4,6 +4,7 @@ import { kategori, KATEGORILER, KISAYOLLAR, odeme, ODEMELER } from '../lib/esles
 import { kurus, taksitTutarlari } from '../lib/taksit.js';
 import { bugun } from '../lib/tarih.js';
 import { tusla } from '../lib/tutar.js';
+import { klavyeDuzeni } from './klavye.js';
 import { el, ikon, ornekEtiketi, panelAc, secenekler } from './ortak.js';
 
 const TAKSITLER = [1, 2, 3, 4, 5, 6, 9, 12];
@@ -15,6 +16,12 @@ const s = {
   tutar: '', aciklama: '', kategori: 'market', odeme: 'banka', taksit: 1, tarih: null,
   rid: null, durum: 'yaziliyor', // yaziliyor | kaydediliyor | kaydedildi | hata
 };
+
+/** Harf sayısı CSS'e gider, yazı uzadıkça küçülür. */
+function sigdir(d, metin) {
+  d.textContent = metin;
+  d.style.setProperty('--harf', Math.max(1, metin.length));
+}
 
 export function ekleEkrani() {
   if (s.durum === 'kaydedildi') s.durum = 'yaziliyor';
@@ -80,6 +87,7 @@ export function ekleEkrani() {
     if (yanit.success) Object.assign(s, { durum: 'kaydedildi', rid: null, tutar: '', aciklama: '', taksit: 1, tarih: null });
     else s.durum = 'hata';
     guncelle();
+    if (yanit.success) aciklama.blur(); // klavye kapansın, sonuç görünsün
   }
 
   function ipucuMetni() {
@@ -96,9 +104,9 @@ export function ekleEkrani() {
     const gun = s.tarih ?? bugun();
     tarihYazi.textContent = s.tarih ? gunAdi(gun) : t('gun.bugunTarih', { tarih: gunAdi(gun) });
     if (tarih.value !== gun) tarih.value = gun;
-    tutar.textContent = yazilanTutar(s.tutar);
+    sigdir(tutar, yazilanTutar(s.tutar));
     tutar.classList.toggle('bos', !Number(s.tutar));
-    ipucu.textContent = ipucuMetni();
+    sigdir(ipucu, ipucuMetni());
     ipucu.classList.toggle('uyari', s.durum === 'hata');
     if (aciklama.value !== s.aciklama) aciklama.value = s.aciklama;
     KISAYOLLAR.forEach((id, i) => kisayollar[i].setAttribute('aria-pressed', id === s.kategori));
@@ -111,16 +119,19 @@ export function ekleEkrani() {
   }
   guncelle();
 
+  const kok = el('div', { class: 'ekran ekle' },
+    el('header', { class: 'bas' },
+      el('div', {}, el('h1', {}, t('ekle.baslik')), ornekEtiketi()),
+      el('label', { class: 'hap' }, tarihYazi, tarih)),
+    el('div', { class: 'tutar-alani' }, tutar, ipucu),
+    el('div', { class: 'kisayollar', role: 'group', 'aria-label': t('ekle.kategori') }, ...kisayollar),
+    el('div', { class: 'kart form' }, aciklama, odemeler.kok, taksitler.kok),
+    el('div', { class: 'tuslar', role: 'group', 'aria-label': t('ekle.tuslar') }, ...tuslar),
+    el('div', { class: 'kaydet-alani' }, kaydetDugmesi));
+
   return {
-    kok: el('div', { class: 'ekran ekle' },
-      el('header', { class: 'bas' },
-        el('div', {}, el('h1', {}, t('ekle.baslik')), ornekEtiketi()),
-        el('label', { class: 'hap' }, tarihYazi, tarih)),
-      el('div', { class: 'tutar-alani' }, tutar, ipucu),
-      el('div', { class: 'kisayollar', role: 'group', 'aria-label': t('ekle.kategori') }, ...kisayollar),
-      el('div', { class: 'kart form' }, aciklama, odemeler.kok, taksitler.kok),
-      el('div', { class: 'tuslar', role: 'group', 'aria-label': t('ekle.tuslar') }, ...tuslar),
-      el('div', { class: 'kaydet-alani' }, kaydetDugmesi)),
+    kok,
+    kapat: klavyeDuzeni(aciklama, kok),
     uyan: guncelle,
     tus(e) {
       if (e.target instanceof HTMLInputElement) return;
