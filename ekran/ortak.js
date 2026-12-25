@@ -1,4 +1,4 @@
-import { t } from '../i18n/index.js';
+import { kategoriEtiketi, t } from '../i18n/index.js';
 import { veri } from '../data/index.js';
 
 /** Metinler hep düğüm olarak eklenir, innerHTML kullanılmaz. */
@@ -31,6 +31,7 @@ const IKONLAR = {
   yaklasan: ['M7 5h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM4 10h16M9 3v4M15 3v4'],
   geri: ['M15 5l-7 7 7 7'],
   ileri: ['M9 5l7 7-7 7'],
+  asagi: ['M6 9l6 6 6-6'],
   kapat: ['M6 6l12 12M18 6L6 18'],
   sil: ['M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11.5 9.500l5 5M16.500 9.500l-5 5'],
   ayarlar: ['M4 7h9M17 7h3M4 17h3M11 17h9', [15, 7, 2], [9, 17, 2]],
@@ -57,6 +58,20 @@ export function ikon(ad, boy = 24) {
     : svg('circle', { cx: p[0], cy: p[1], r: p[2] })));
   return svg('svg', { class: 'ikon', 'aria-hidden': 'true', width: boy, height: boy, viewBox: '0 0 24 24' }, ...parcalar);
 }
+
+/** Harf sayısı CSS'e gider, yazı uzadıkça küçülür. */
+export function sigdir(d, metin) {
+  d.textContent = metin;
+  d.style.setProperty('--harf', Math.max(1, metin.length));
+}
+
+/** Kaydın ekrandaki adı: açıklama, boşsa kategori. */
+export const ad = (k) => String(k.aciklama).trim() || kategoriEtiketi(k.kategori);
+
+/** Sağında ikon kutusu olan düğme. hedef metinse bağlantı, işlevse düğme. */
+export const kisaDugme = (simge, metin, hedef) => (typeof hedef === 'function'
+  ? el('button', { type: 'button', class: 'kisa-dugme', onclick: hedef }, metin, el('span', {}, ikon(simge, 20)))
+  : el('a', { class: 'kisa-dugme', href: hedef }, metin, el('span', {}, ikon(simge, 20))));
 
 /** Örnek veri kullanılırken başlığın altında görünen uyarı. */
 export const ornekEtiketi = () => (veri.ornek ? el('span', { class: 'ornek' }, t('ornek.etiket')) : null);

@@ -6,5 +6,8 @@
 //     butceler  [{ kategori, tutar }]
 //   kaydet(kayit)    { rid, tarih, aciklama, kategori, tutar, odeme, not, taksit }
 //                    → { success, mesaj, adet, tekrar } | { success: false, hata }
+//   gelirKaydet({ yil, ay, tutar, sonrakiler })
+//                    sonrakiler true ise o yılın sonraki ayları da değişir
+//                    → { success, adet } | { success: false, hata }
 // kategori ve odeme her yerde Sheet'teki addır.
 export { mock as veri } from './mock.js';

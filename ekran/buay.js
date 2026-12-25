@@ -1,15 +1,17 @@
-import { ayAdi, gunAdi, kategoriEtiketi, odemeEtiketi, para, sayi, t, yakinGun, yuzde } from '../i18n/index.js';
+import { ayAdi, gunAdi, odemeEtiketi, para, sayi, t, yakinGun, yuzde } from '../i18n/index.js';
 import { veri } from '../data/index.js';
 import { kategoriBul } from '../lib/eslesme.js';
 import { grafikHesapla, SAG, SOL, TABAN } from '../lib/grafik.js';
 import { ayOzeti, HEDEF_ORANI } from '../lib/ozet.js';
 import { ayKaydir, bugun, tarihOku, tarihYaz } from '../lib/tarih.js';
 import { ayarlariAc } from './ayarlar.js';
-import { el, ikon, ornekEtiketi, svg } from './ortak.js';
+import { gelirPaneliAc } from './gelir.js';
+import { ad, el, ikon, kisaDugme, ornekEtiketi, svg } from './ortak.js';
 
 export function buayEkrani() {
   let { yil, ay } = tarihOku(bugun());
   let istek = 0;
+  let gelir = null;
 
   const baslik = el('h1', { 'aria-live': 'polite' });
   const onceki = el('button', { type: 'button', class: 'ok', 'aria-label': t('buay.oncekiAy'), onclick: () => git(-1) }, ikon('geri', 20));
@@ -19,7 +21,9 @@ export function buayEkrani() {
   function git(fark) {
     ({ yil, ay } = ayKaydir(yil, ay, fark));
     ciz();
+    govde.scrollTop = 0;
   }
+  const gelirAc = () => gelirPaneliAc({ yil, ay, kaydedince: ciz });
 
   async function ciz() {
     const bu = ++istek;
@@ -36,9 +40,9 @@ export function buayEkrani() {
     const yillar = [...v.yillar, tarihOku(bugun()).yil];
     onceki.disabled = ay === 1 && yil <= Math.min(...yillar);
     sonraki.disabled = ay === 12 && yil >= Math.max(...yillar);
-    const o = ayOzeti({ kayitlar: v.kayitlar, butceler: v.butceler, gelir: v.gelirler[ay - 1], yil, ay, bugun: bugun() });
-    govde.replaceChildren(...[toplamKarti(o), grafik(o, yil, ay), birikimKarti(o), hareketler(o), buyukler(o)].filter(Boolean));
-    govde.scrollTop = 0;
+    gelir = v.gelirler[ay - 1] ?? null;
+    const o = ayOzeti({ kayitlar: v.kayitlar, butceler: v.butceler, gelir, yil, ay, bugun: bugun() });
+    govde.replaceChildren(...[toplamKarti(o, gelirAc), grafik(o, yil, ay), birikimKarti(o, gelirAc), hareketler(o), buyukler(o)].filter(Boolean));
   }
   ciz();
 
@@ -46,15 +50,13 @@ export function buayEkrani() {
     kok: el('div', { class: 'ekran buay' },
       el('header', { class: 'bas' },
         el('div', { class: 'ay-sec' }, onceki, el('div', {}, baslik, ornekEtiketi()), sonraki),
-        el('button', { type: 'button', class: 'yuvarlak kartli', 'aria-label': t('ayarlar.baslik'), onclick: ayarlariAc }, ikon('ayarlar', 22))),
+        el('button', { type: 'button', class: 'yuvarlak kartli', 'aria-label': t('ayarlar.baslik'), onclick: () => ayarlariAc({ yil, ay, gelir, degisince: ciz }) }, ikon('ayarlar', 22))),
       govde),
     uyan: ciz,
   };
 }
 
-const kisaDugme = (hedef, metin) => el('a', { class: 'kisa-dugme', href: `#${hedef}` }, metin, el('span', {}, ikon(hedef, 20)));
-
-function toplamKarti(o) {
+function toplamKarti(o, gelirAc) {
   const asti = o.butce > 0 && o.butceFarki > 0;
   const metin = !o.butce ? t('buay.butceYok')
     : o.butceFarki === 0 ? t('buay.butceTam')
@@ -62,7 +64,7 @@ function toplamKarti(o) {
   return el('section', { class: 'kart' },
     el('div', { class: 'toplam' }, para(o.toplam)),
     el('div', { class: asti ? 'butce uyari' : 'butce' }, metin),
-    el('div', { class: 'kisa-dugmeler' }, kisaDugme('gelir', t('gelir.baslik')), kisaDugme('yil', t('yil.baslik'))));
+    el('div', { class: 'kisa-dugmeler' }, kisaDugme('gelir', t('gelir.baslik'), gelirAc), kisaDugme('yil', t('yil.baslik'), '#yil')));
 }
 
 const yol = (noktalar) => noktalar.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
@@ -104,11 +106,11 @@ function grafik(o, yil, ay) {
   return svg('svg', { class: 'grafik', viewBox: '0 0 390 180', role: 'img', 'aria-label': ozet }, ...cizim);
 }
 
-function birikimKarti({ birikim: b, donem }) {
+function birikimKarti({ birikim: b, donem }, gelirAc) {
   if (!b) {
     return el('section', { class: 'kart gelir-yok' },
       el('div', {}, el('div', { class: 'baslik' }, t('birikim.gelirYok')), el('div', { class: 'soluk' }, t('birikim.gelirYokNot'))),
-      kisaDugme('gelir', t('gelir.baslik')));
+      kisaDugme('gelir', t('gelir.baslik'), gelirAc));
   }
   const cubuk = el('div', { class: 'dolu' });
   cubuk.style.width = `${b.ilerleme * 100}%`;
@@ -123,8 +125,6 @@ function birikimKarti({ birikim: b, donem }) {
       ? t('birikim.oranEksi', { hedef })
       : t('birikim.oran', { yuzde: Math.round(b.oran * 100), oran: yuzde(b.oran), hedef })));
 }
-
-const ad = (k) => String(k.aciklama).trim() || kategoriEtiketi(k.kategori);
 
 function hareketler({ sonHareketler }) {
   if (!sonHareketler.length) return null;

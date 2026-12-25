@@ -7,8 +7,9 @@ const DOSYALAR = [
   'icons/ikon-180.png', 'icons/ikon-192.png', 'icons/ikon-512.png', 'icons/ikon-maske-512.png',
   'i18n/index.js', 'i18n/tr.js',
   'data/index.js', 'data/mock.js', 'data/api.js',
-  'lib/eslesme.js', 'lib/grafik.js', 'lib/ozet.js', 'lib/taksit.js', 'lib/tarih.js', 'lib/tutar.js',
-  'ekran/ortak.js', 'ekran/klavye.js', 'ekran/ekle.js', 'ekran/buay.js', 'ekran/ayarlar.js', 'ekran/yakinda.js',
+  'lib/eslesme.js', 'lib/gelir.js', 'lib/grafik.js', 'lib/kategoriOzeti.js', 'lib/ozet.js', 'lib/taksit.js', 'lib/tarih.js', 'lib/tutar.js', 'lib/yaklasan.js', 'lib/yil.js',
+  'ekran/ortak.js', 'ekran/klavye.js', 'ekran/ekle.js', 'ekran/buay.js', 'ekran/ayarlar.js',
+  'ekran/gelir.js', 'ekran/secici.js', 'ekran/kategoriler.js', 'ekran/yaklasan.js', 'ekran/yil.js',
 ];
 
 self.addEventListener('install', (e) => {

@@ -5,7 +5,7 @@ import { kurus, taksitTutarlari } from '../lib/taksit.js';
 import { bugun } from '../lib/tarih.js';
 import { tusla } from '../lib/tutar.js';
 import { klavyeDuzeni } from './klavye.js';
-import { el, ikon, ornekEtiketi, panelAc, secenekler } from './ortak.js';
+import { el, ikon, ornekEtiketi, panelAc, secenekler, sigdir } from './ortak.js';
 
 const TAKSITLER = [1, 2, 3, 4, 5, 6, 9, 12];
 const TUSLAR = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'sil'];
@@ -16,12 +16,6 @@ const s = {
   tutar: '', aciklama: '', kategori: 'market', odeme: 'banka', taksit: 1, tarih: null,
   rid: null, durum: 'yaziliyor', // yaziliyor | kaydediliyor | kaydedildi | hata
 };
-
-/** Harf sayısı CSS'e gider, yazı uzadıkça küçülür. */
-function sigdir(d, metin) {
-  d.textContent = metin;
-  d.style.setProperty('--harf', Math.max(1, metin.length));
-}
 
 export function ekleEkrani() {
   if (s.durum === 'kaydedildi') s.durum = 'yaziliyor';

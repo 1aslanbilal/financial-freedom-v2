@@ -2,19 +2,20 @@ import { t } from './i18n/index.js';
 import { el, ikon } from './ekran/ortak.js';
 import { ekleEkrani } from './ekran/ekle.js';
 import { buayEkrani } from './ekran/buay.js';
-import { yakindaEkrani } from './ekran/yakinda.js';
+import { kategorilerEkrani } from './ekran/kategoriler.js';
+import { yaklasanEkrani } from './ekran/yaklasan.js';
+import { yilEkrani } from './ekran/yil.js';
 
 const EKRANLAR = {
   ekle: ekleEkrani,
   buay: buayEkrani,
-  kategoriler: () => yakindaEkrani(t('gezinme.kategoriler')),
-  yaklasan: () => yakindaEkrani(t('gezinme.yaklasan')),
-  gelir: () => yakindaEkrani(t('gelir.baslik')),
-  yil: () => yakindaEkrani(t('yil.baslik')),
+  kategoriler: kategorilerEkrani,
+  yaklasan: yaklasanEkrani,
+  yil: yilEkrani,
 };
 const SEKMELER = ['ekle', 'buay', 'kategoriler', 'yaklasan'];
-// Alt gezinmede yeri olmayan ekranlar Bu ay'dan açılır.
-const UST_SEKME = { gelir: 'buay', yil: 'buay' };
+// Alt gezinmede yeri olmayan ekran Bu ay'dan açılır.
+const UST_SEKME = { yil: 'buay' };
 
 const alan = document.getElementById('ekran');
 const gezinme = document.getElementById('gezinme');

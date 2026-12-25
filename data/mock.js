@@ -69,9 +69,12 @@ const ARALIK_2026 = [
   [24, 'Restoran', 'yemek', 900],
 ];
 
-const OCAK_2027 = [
-  [2, 'Haftalık market', 'market', 2600], [4, 'Benzin', 'ulasim', 1500],
-  [6, 'Elektrik faturası', 'fatura', 1650.5, 'havale'], [9, 'Restoran', 'yemek', 1200, 'kredi'],
+// İleri tarihli tek ödemeler: [ay, gün, açıklama, kategori, tutar, ödeme]
+const TEKLER_2027 = [
+  [1, 6, 'Elektrik faturası', 'fatura', 1650.5, 'havale'], [1, 20, 'Araç muayenesi', 'ulasim', 3200],
+  [2, 10, 'Banyo tadilatı', 'ev', 30000, 'havale'], // Şubat geliri aşar
+  [3, 12, 'Uçak bileti', 'seyahat', 6500, 'kredi'],
+  [9, 6, 'Kurs kaydı', 'hobi', 8000, 'havale'],
 ];
 
 const satir = (tarih, aciklama, kat, tutar, od = 'banka', not = '') =>
@@ -94,7 +97,7 @@ function ornekKayitlar() {
   // Yılı aşan taksit: 30 Kasım 2026 – 30 Temmuz 2027, Şubat'ta 28'ine düşer.
   liste.push(...taksitli('2026-11-30', 'Kasko', 'sigorta', 18000, 9, 'KSK1'));
   for (const [gun, ...k] of ARALIK_2026) liste.push(satir(tarihYaz(2026, 12, gun), ...k));
-  for (const [gun, ...k] of OCAK_2027) liste.push(satir(tarihYaz(2027, 1, gun), ...k));
+  for (const [ay, gun, ...k] of TEKLER_2027) liste.push(satir(tarihYaz(2027, ay, gun), ...k));
   // Kuruş farkı son taksitte: 3.333,33 + 3.333,33 + 3.333,34
   liste.push(...taksitli('2027-01-15', 'Telefon', 'ev', 10000, 3, 'TLF1'));
   return liste;
@@ -102,11 +105,12 @@ function ornekKayitlar() {
 
 const GELIRLER = {
   2026: Array(12).fill(100000),
-  2027: [110000, 110000, ...Array(10).fill(null)],
+  2027: [110000, 30000, 110000, ...Array(9).fill(null)],
 };
 
 export function mockOlustur() {
   const kayitlar = ornekKayitlar();
+  const gelirler = structuredClone(GELIRLER);
   const islenen = new Map();
   return {
     ornek: true,
@@ -116,7 +120,7 @@ export function mockOlustur() {
         yil,
         yillar: [...new Set(kayitlar.map((k) => tarihOku(k.tarih).yil))].sort(),
         kayitlar: kayitlar.filter((k) => tarihOku(k.tarih).yil === yil).map((k) => ({ ...k })),
-        gelirler: [...(GELIRLER[yil] ?? Array(12).fill(null))],
+        gelirler: [...(gelirler[yil] ?? Array(12).fill(null))],
         butceler: Object.entries(BUTCELER).map(([id, tutar]) => ({ kategori: kategori(id).sheet, tutar })),
       };
     },
@@ -136,6 +140,14 @@ export function mockOlustur() {
       }
       islenen.set(rid, adet);
       return { success: true, mesaj: 'Kaydedildi', adet, tekrar: false };
+    },
+
+    async gelirKaydet({ yil, ay, tutar, sonrakiler }) {
+      if (!(ay >= 1 && ay <= 12) || !(tutar > 0)) return { success: false, hata: 'Geçersiz gelir' };
+      gelirler[yil] ??= Array(12).fill(null);
+      const son = sonrakiler ? 12 : ay;
+      for (let a = ay; a <= son; a++) gelirler[yil][a - 1] = tutar;
+      return { success: true, adet: son - ay + 1 };
     },
   };
 }

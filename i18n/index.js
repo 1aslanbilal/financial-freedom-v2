@@ -17,12 +17,16 @@ const tarihBicimi = (secenek) => {
   return (yil, ay, gun) => b.format(new Date(Date.UTC(yil, ay - 1, gun)));
 };
 const ayBicimi = tarihBicimi({ month: 'long' });
+const ayKisaBicimi = tarihBicimi({ month: 'short' });
 const ayYilBicimi = tarihBicimi({ month: 'long', year: 'numeric' });
 const gunAyBicimi = tarihBicimi({ day: 'numeric', month: 'long' });
 const gunAyYilBicimi = tarihBicimi({ day: 'numeric', month: 'long', year: 'numeric' });
 
 export const ONDALIK = kesirli.formatToParts(1.5).find((p) => p.type === 'decimal').value;
 export const sayi = (n) => tamSayi.format(n);
+export const sayiKisa = (n) => new Intl.NumberFormat(YEREL, { maximumFractionDigits: 1 }).format(n);
+/** "Temmuz ve Eylül" */
+export const liste = (ogeler) => new Intl.ListFormat(YEREL, { type: 'conjunction' }).format(ogeler);
 export const yuzde = (oran) => yuzdeBicimi.format(oran);
 /** Kuruş yalnızca varsa gösterilir. */
 export const para = (n) => t('para', { n: (Math.round(n * 100) % 100 ? kesirli : tamSayi).format(n) });
@@ -34,10 +38,18 @@ export function yazilanTutar(metin) {
 }
 
 const buYil = () => tarihOku(bugun()).yil;
+export const ayYalin = (ay) => ayBicimi(2000, ay, 1);
+export const ayKisa = (ay) => ayKisaBicimi(2000, ay, 1);
+/** Bu yılın ayı yalın, başka yılın ayı yılıyla. */
 export const ayAdi = (yil, ay) => (yil === buYil() ? ayBicimi : ayYilBicimi)(yil, ay, 1);
 export function gunAdi(iso) {
   const { yil, ay, gun } = tarihOku(iso);
   return (yil === buYil() ? gunAyBicimi : gunAyYilBicimi)(yil, ay, gun);
+}
+/** Yılı ekranda zaten yazan yerler için: "6 Ocak" */
+export function gunYalin(iso) {
+  const { yil, ay, gun } = tarihOku(iso);
+  return gunAyBicimi(yil, ay, gun);
 }
 export function yakinGun(iso) {
   const b = bugun();
