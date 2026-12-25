@@ -4,7 +4,7 @@ import { izgaraAdimi } from '../lib/grafik.js';
 import { bugun, tarihOku } from '../lib/tarih.js';
 import { sutun, yilOzeti } from '../lib/yil.js';
 import { gelirPaneliAc } from './gelir.js';
-import { el, ikon, kisaDugme, ornekEtiketi } from './ortak.js';
+import { durumEtiketi, el, ikon, kisaDugme } from './ortak.js';
 import { yilSecici } from './secici.js';
 
 const TABAN = 24, BOY = 226; // px, taslaktaki grafik ölçüleri
@@ -43,7 +43,7 @@ export function yilEkrani() {
       el('header', { class: 'bas' },
         el('div', { class: 'geri-baslik' },
           el('a', { class: 'yuvarlak kartli', href: '#buay', 'aria-label': t('yil.don') }, ikon('geri', 20)),
-          el('div', {}, baslik, ornekEtiketi())),
+          el('div', {}, baslik, durumEtiketi())),
         secici.kok),
       govde),
     uyan: ciz,

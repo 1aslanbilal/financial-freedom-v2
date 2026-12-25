@@ -39,6 +39,14 @@ export function yazilanTutar(metin) {
   return t('para', { n: sayi(Number(tam) || 0) + (kesir === undefined ? '' : ONDALIK + kesir) });
 }
 
+const saatBicimi = new Intl.DateTimeFormat(YEREL, { hour: '2-digit', minute: '2-digit' });
+const kisaGunBicimi = new Intl.DateTimeFormat(YEREL, { day: 'numeric', month: 'short' });
+/** Bugünse saat, değilse gün: "14:32", "24 Ara" */
+export function anAdi(ms) {
+  const d = new Date(ms);
+  return d.toDateString() === new Date().toDateString() ? saatBicimi.format(d) : kisaGunBicimi.format(d);
+}
+
 const buYil = () => tarihOku(bugun()).yil;
 export const ayYalin = (ay) => ayBicimi(2000, ay, 1);
 export const ayKisa = (ay) => ayKisaBicimi(2000, ay, 1);

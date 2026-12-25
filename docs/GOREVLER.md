@@ -38,6 +38,9 @@ Kod bu repoda tutulmaz (Sheet kimliği içerir), kullanıcı yayınlar. Sözleş
 Anahtar ekranı, `api` sağlayıcısı, IndexedDB kuyruğu.
 - Son başarılı "veri" yanıtı cihazda saklanır: uygulama hemen onunla açılır, arkadan yenilenir. Ne zaman güncellendiği görünür.
 - `atlanan` doluysa kullanıcıya hangi Sheet satırlarının okunamadığı söylenir.
+- Harcama önce kuyruğa yazılır, sonra gönderilir. Sıra: önce kuyruk gider, sonra veri yenilenir.
+- `success: false` yanıtları (`lib/yanit.js`): "Yetkisiz istek" anahtarı yeniden ister, kuyruk durur. "Geçersiz ..." ve hücre doğrulama hataları kaydı reddeder: toplamlara girmez, düzeltilir veya silinir. Diğer hatalar geçicidir: aynı `rid` ile artan aralıklarla denenir, 5 denemeden sonra hata metniyle gösterilir.
+- Bağlantı yokluğu deneme sayılmaz. Yanıtı gelmemiş kayıt 55 günü geçerse sorulmadan gönderilmez (sunucu `rid`'i 60 gün hatırlar).
 - Kategori seçimi Sheet'ten gelen listeyle kurulur; `lib/eslesme.js` yalnızca ikon ve etiket verir.
 
 ## 5. Gelir düzenleme

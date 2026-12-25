@@ -26,7 +26,9 @@ Yazı tipi Onest, rakamlar `tabular-nums`. Dokunma alanı en az 44 px. Üst ve a
   1. Birikim kartı: solda seçili yılın birikimi, sağda hedefi, arada yüzde rozetli yeşil çubuk, altında "Hedefine … kaldı". Hesap Yıllık özetle aynıdır: yalnızca başlamış ve geliri girilmiş aylar. Hedef = o ayların geliri × birikim hedefi oranı. Hedef geçilirse çubuk dolu kalır, rozet gerçek yüzdeyi (%105), alt satır "Hedefini … geçtin" yazar. Harcama geliri aşarsa çubuk boş, "Aşan …" turuncu. Hiç gelir yoksa "Gelir girilmedi" ve Gelir düğmesi. En alt satır bütün yılların toplamı ("2026'dan beri toplam …"), yalnızca birden çok yıl varsa. Yıl seçici yalnızca başlamış yılları listeler.
   2. Yaklaşan ödemeler: yıl seçiminden bağımsız, bugünden sonraki tarihli bütün kayıtlar, ay ay toplam ve seçili ayın ödemeleri. Taksitlerde "taksit 3/9", tek ödemelerde yalnızca tarih. Ödeme yoksa tek satır: "Yaklaşan ödemen yok".
   3. Hedeflerin: ad, biriken / hedef, çubuk. Salt okunur. Hedef yoksa bölüm gizli.
-- **Ayarlar**: Otomatik / Açık / Koyu görünüm, aylık gelir.
+- **Ayarlar**: Otomatik / Açık / Koyu görünüm, aylık gelir, son güncelleme ve Yenile, okunamayan Sheet satırları, "Bu cihazdan çıkış".
+- **Anahtar ekranı** (taslaklarda yok): anahtar yoksa veya geçersizse açılır, alt menü gizlenir. "Örnek veriyle bak" kalıcı değildir.
+- **Bekleyen kayıtlar** (taslaklarda yok): Ekle'de üstte satır, dokununca panel. Reddedilen ve gönderilemeyen kayıt Bu ay'da da uyarı olarak çıkar. Listelerde "Bekliyor" işareti.
 
 ## Logo
 Kaynak `icons/logo.svg` (v1'deki logo). PNG'ler ondan üretilir.

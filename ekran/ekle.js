@@ -1,25 +1,40 @@
 import { gunAdi, kategoriEtiketi, ONDALIK, para, t, yazilanTutar } from '../i18n/index.js';
 import { veri } from '../data/index.js';
-import { kategori, KATEGORILER, KISAYOLLAR, odeme, ODEMELER } from '../lib/eslesme.js';
+import { kategoriBul, KISAYOLLAR, odeme, odemeBul, ODEMELER } from '../lib/eslesme.js';
 import { kurus, taksitTutarlari } from '../lib/taksit.js';
 import { bugun } from '../lib/tarih.js';
 import { tusla } from '../lib/tutar.js';
+import { bekleyenSatiri } from './bekleyen.js';
 import { klavyeDuzeni } from './klavye.js';
-import { el, ikon, ornekEtiketi, panelAc, secenekler, sigdir } from './ortak.js';
+import { durumEtiketi, el, ikon, panelAc, secenekler, sigdir } from './ortak.js';
 
 const TAKSITLER = [1, 2, 3, 4, 5, 6, 9, 12];
 const TUSLAR = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'sil'];
 
 // Sekme değişince yarım kalan kayıt kaybolmasın diye ekranın dışında durur.
-// tarih null: bugün. rid ilk denemede üretilir, yeniden denemede değişmez.
+// tarih null: bugün. kategori Sheet'teki addır, null: listenin varsayılanı. rid ilk denemede üretilir, yeniden denemede değişmez.
 const s = {
-  tutar: '', aciklama: '', kategori: 'market', odeme: 'banka', taksit: 1, tarih: null,
+  tutar: '', aciklama: '', kategori: null, odeme: 'banka', taksit: 1, tarih: null,
   rid: null, durum: 'yaziliyor', // yaziliyor | kaydediliyor | kaydedildi | hata
+  yerine: null, // düzeltilen kaydın rid'i
+  son: null, // son kaydedilenin rid'i
 };
+const BOS = { rid: null, yerine: null, tutar: '', aciklama: '', taksit: 1, tarih: null };
+
+/** Reddedilen veya henüz gönderilmemiş kaydı forma koyar. */
+export function kaydiDuzelt({ rid, kayit: k }) {
+  Object.assign(s, { ...BOS, yerine: rid, durum: 'yaziliyor', tutar: String(k.tutar), aciklama: k.aciklama, kategori: k.kategori,
+    odeme: odemeBul(k.odeme)?.id ?? 'banka', taksit: k.taksit, tarih: k.tarih });
+}
+
+const kisayolAdi = (id) => veri.kategoriler().find((k) => kategoriBul(k)?.id === id);
+const seciliKategori = () => s.kategori ?? KISAYOLLAR.map(kisayolAdi).find(Boolean) ?? veri.kategoriler()[0];
 
 export function ekleEkrani() {
   if (s.durum === 'kaydedildi') s.durum = 'yaziliyor';
 
+  const baslik = el('h1');
+  const serit = el('div', { class: 'serit-alani' });
   const tarihYazi = el('span');
   const tarih = el('input', { type: 'date', 'aria-label': t('ekle.tarih'), min: '2000-01-01', max: '2099-12-31',
     onclick: () => { try { tarih.showPicker(); } catch { /* tarayıcı kendi açar */ } },
@@ -28,7 +43,7 @@ export function ekleEkrani() {
   const ipucu = el('div', { class: 'ipucu', role: 'status' });
 
   const kisayollar = [...KISAYOLLAR, 'tumu'].map((id) => el('button', { type: 'button',
-    onclick: () => (id === 'tumu' ? kategoriSec() : degistir({ kategori: id })) },
+    onclick: () => (id === 'tumu' ? kategoriSec() : degistir({ kategori: kisayolAdi(id) })) },
   el('span', { class: 'daire' }, ikon(id)), t(id === 'tumu' ? 'ekle.tumu' : `kisayol.${id}`)));
 
   const aciklama = el('input', { type: 'text', class: 'aciklama', 'aria-label': t('ekle.aciklama'),
@@ -56,12 +71,13 @@ export function ekleEkrani() {
   }
   const bas = (k) => degistir({ tutar: tusla(s.tutar, k) });
   // Her taksite en az bir kuruş düşmeli.
-  const gecerli = () => kurus(Number(s.tutar)) >= s.taksit;
+  const kategoriVar = () => veri.kategoriler().includes(seciliKategori());
+  const gecerli = () => kategoriVar() && kurus(Number(s.tutar)) >= s.taksit;
 
   function kategoriSec() {
     const p = panelAc(t('ekle.kategoriSec'), el('div', { class: 'kategori-izgara' },
-      ...KATEGORILER.map((k) => el('button', { type: 'button', 'aria-pressed': String(k.id === s.kategori),
-        onclick: () => { degistir({ kategori: k.id }); p.close(); } }, t(k.etiket)))));
+      ...veri.kategoriler().map((k) => el('button', { type: 'button', 'aria-pressed': String(k === seciliKategori()),
+        onclick: () => { degistir({ kategori: k }); p.close(); } }, kategoriEtiketi(k)))));
   }
 
   async function kaydet() {
@@ -72,13 +88,13 @@ export function ekleEkrani() {
     let yanit;
     try {
       yanit = await veri.kaydet({
-        rid: s.rid, tarih: s.tarih ?? bugun(), aciklama: s.aciklama.trim(), kategori: kategori(s.kategori).sheet,
+        rid: s.rid, tarih: s.tarih ?? bugun(), aciklama: s.aciklama.trim(), kategori: seciliKategori(),
         tutar: Number(s.tutar), odeme: odeme(s.odeme).sheet, not: '', taksit: s.taksit,
-      });
+      }, { yerine: s.yerine });
     } catch {
       yanit = { success: false };
     }
-    if (yanit.success) Object.assign(s, { durum: 'kaydedildi', rid: null, tutar: '', aciklama: '', taksit: 1, tarih: null });
+    if (yanit.success) Object.assign(s, { ...BOS, durum: 'kaydedildi', son: s.rid });
     else s.durum = 'hata';
     guncelle();
     if (yanit.success) aciklama.blur(); // klavye kapansın, sonuç görünsün
@@ -86,25 +102,44 @@ export function ekleEkrani() {
 
   function ipucuMetni() {
     if (s.durum === 'hata') return t('ekle.hata');
-    if (s.durum === 'kaydedildi') return veri.ornek ? t('ornek.kayit') : '';
+    if (s.durum === 'kaydedildi') return sonDurum();
+    if (!kategoriVar()) return t('ekle.kategoriYok');
     if (s.taksit > 1 && gecerli()) {
       const { aylik, son } = taksitTutarlari(Number(s.tutar), s.taksit);
       return t(aylik === son ? 'ekle.taksitEsit' : 'ekle.taksitFarkli', { adet: s.taksit, aylik: para(aylik), son: para(son) });
     }
-    return kategoriEtiketi(kategori(s.kategori).sheet);
+    return kategoriEtiketi(seciliKategori());
+  }
+  /** Son kaydın Sheet'e yazılıp yazılmadığı. */
+  function sonDurum() {
+    if (veri.ornek) return t('ornek.kayit');
+    const b = veri.durum().bekleyen.find((x) => x.rid === s.son);
+    if (!b) return t('ekle.sheeteYazildi');
+    return t(b.hal === 'red' ? 'ekle.reddedildi' : b.yolda ? 'ekle.gonderiliyor' : 'ekle.bekliyor');
+  }
+
+  function seritCiz() {
+    const icerik = s.yerine ? el('button', { type: 'button', class: 'serit', onclick: () => { s.yerine = null; degistir({ ...BOS, kategori: null }); } }, t('ekle.vazgec')) : bekleyenSatiri();
+    serit.replaceChildren(...(icerik ? [icerik] : []));
+    baslik.textContent = t(s.yerine ? 'ekle.duzeltBaslik' : 'ekle.baslik');
   }
 
   function guncelle() {
+    seritCiz();
     const gun = s.tarih ?? bugun();
     tarihYazi.textContent = s.tarih ? gunAdi(gun) : t('gun.bugunTarih', { tarih: gunAdi(gun) });
     if (tarih.value !== gun) tarih.value = gun;
     sigdir(tutar, yazilanTutar(s.tutar));
     tutar.classList.toggle('bos', !Number(s.tutar));
     sigdir(ipucu, ipucuMetni());
-    ipucu.classList.toggle('uyari', s.durum === 'hata');
+    ipucu.classList.toggle('uyari', s.durum === 'hata' || (s.durum !== 'kaydedildi' && !kategoriVar()));
     if (aciklama.value !== s.aciklama) aciklama.value = s.aciklama;
-    KISAYOLLAR.forEach((id, i) => kisayollar[i].setAttribute('aria-pressed', id === s.kategori));
-    kisayollar.at(-1).classList.toggle('secili', !KISAYOLLAR.includes(s.kategori));
+    KISAYOLLAR.forEach((id, i) => {
+      const k = kisayolAdi(id);
+      kisayollar[i].hidden = !k; // Sheet'in listesinde yoksa seçilemez
+      kisayollar[i].setAttribute('aria-pressed', Boolean(k) && k === seciliKategori());
+    });
+    kisayollar.at(-1).classList.toggle('secili', !KISAYOLLAR.some((id) => kisayolAdi(id) === seciliKategori()));
     odemeler.guncelle(s.odeme);
     taksitler.guncelle(s.taksit);
     taksitler.kok.hidden = s.odeme !== 'kredi';
@@ -115,8 +150,9 @@ export function ekleEkrani() {
 
   const kok = el('div', { class: 'ekran ekle' },
     el('header', { class: 'bas' },
-      el('div', {}, el('h1', {}, t('ekle.baslik')), ornekEtiketi()),
+      el('div', {}, baslik, durumEtiketi()),
       el('label', { class: 'hap' }, tarihYazi, tarih)),
+    serit,
     el('div', { class: 'tutar-alani' }, tutar, ipucu),
     el('div', { class: 'kisayollar', role: 'group', 'aria-label': t('ekle.kategori') }, ...kisayollar),
     el('div', { class: 'kart form' }, aciklama, odemeler.kok, taksitler.kok),

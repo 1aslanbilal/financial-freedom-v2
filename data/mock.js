@@ -1,6 +1,6 @@
 // Örnek veri sağlayıcısı. Bütün rakamlar uydurmadır (docs/tasarim taslaklarından).
 // Kayıtlar yalnızca bellekte durur, sayfa yenilenince başa döner.
-import { kategori, odeme, odemeBul } from '../lib/eslesme.js';
+import { kategori, KATEGORILER, odeme, odemeBul } from '../lib/eslesme.js';
 import { EN_COK_TAKSIT, kurus, taksitBol, taksitNotu } from '../lib/taksit.js';
 import { tarihOku, tarihYaz } from '../lib/tarih.js';
 
@@ -134,6 +134,8 @@ export function mockOlustur() {
   const islenen = new Map();
   return {
     ornek: true,
+    kategoriler: () => KATEGORILER.map((k) => k.sheet),
+    durum: () => ({ anahtar: true, gecersiz: false, yenileniyor: false, yenilemeHatasi: false, alinma: null, atlanan: [], bekleyen: [] }),
 
     async yilVerisi(yil) {
       return {
@@ -165,7 +167,7 @@ export function mockOlustur() {
     },
 
     async gelirKaydet({ yil, ay, tutar, sonrakiler }) {
-      if (!(ay >= 1 && ay <= 12) || !(tutar > 0)) return { success: false, hata: 'Geçersiz gelir' };
+      if (!(ay >= 1 && ay <= 12) || !(tutar === null || tutar > 0)) return { success: false, hata: 'Geçersiz gelir' };
       gelirler[yil] ??= Array(12).fill(null);
       const son = sonrakiler ? 12 : ay;
       for (let a = ay; a <= son; a++) gelirler[yil][a - 1] = tutar;

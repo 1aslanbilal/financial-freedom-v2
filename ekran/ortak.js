@@ -1,4 +1,4 @@
-import { kategoriEtiketi, t } from '../i18n/index.js';
+import { anAdi, kategoriEtiketi, t } from '../i18n/index.js';
 import { veri } from '../data/index.js';
 
 /** Metinler hep düğüm olarak eklenir, innerHTML kullanılmaz. */
@@ -26,6 +26,7 @@ function ozellikVer(d, ozellikler) {
 const IKONLAR = {
   // gezinme ve düğmeler
   ekle: ['M12 5v14M5 12h14'],
+  anahtar: ['M15 9h.01M10.500 13.500L4 20v-3.500M7 17l2.500 2.500M19 9.500a5 5 0 1 1-10 0 5 5 0 0 1 10 0z'],
   buay: ['M3 18l6-6 4 3 8-10'],
   kategoriler: ['M4 6h16M4 12h11M4 18h6'],
   birikim: ['M5 9v7a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-5a3 3 0 0 0-3-3H6a2 2 0 0 1 0-4h10M16 13.5h.01'],
@@ -73,8 +74,37 @@ export const kisaDugme = (simge, metin, hedef) => (typeof hedef === 'function'
   ? el('button', { type: 'button', class: 'kisa-dugme', onclick: hedef }, metin, el('span', {}, ikon(simge, 20)))
   : el('a', { class: 'kisa-dugme', href: hedef }, metin, el('span', {}, ikon(simge, 20))));
 
-/** Örnek veri kullanılırken başlığın altında görünen uyarı. */
-export const ornekEtiketi = () => (veri.ornek ? el('span', { class: 'ornek' }, t('ornek.etiket')) : null);
+/** Başlığın altındaki satır: örnek veride uyarı, gerçek veride son güncelleme. Dokununca yenilenir. */
+export function durumEtiketi() {
+  if (veri.ornek) return el('span', { class: 'ornek' }, t('ornek.etiket'));
+  const d = el('button', { type: 'button', class: 'guncelleme', onclick: () => veri.yenile() });
+  etiketiDoldur(d);
+  return d;
+}
+
+function etiketiDoldur(d) {
+  const { alinma, yenileniyor, yenilemeHatasi } = veri.durum();
+  const an = alinma ? anAdi(alinma) : '';
+  d.textContent = yenileniyor ? t('veri.yenileniyor') : t(yenilemeHatasi ? 'veri.yenilenemedi' : 'veri.guncellendi', { an });
+  d.setAttribute('aria-label', yenileniyor ? t('veri.yenileniyor') : t('veri.etiket', { an }));
+  d.classList.toggle('uyari', yenilemeHatasi && !yenileniyor);
+}
+
+export const durumEtiketleriniYenile = () => document.querySelectorAll('.guncelleme').forEach(etiketiDoldur);
+
+/** Henüz Sheet'e yazılmamış kaydın işareti. */
+export const bekliyorIsareti = (k) => (k.bekliyor ? el('span', { class: 'bekliyor' }, t('bekleyen.isaret')) : null);
+
+/** İlk dokunuşta onay metnine döner, ikincide işi yapar. */
+export function onayliDugme(metin, onay, is) {
+  let soruldu = false;
+  const d = el('button', { type: 'button', class: 'uyari', onclick: () => {
+    if (soruldu) { is(); return; }
+    soruldu = true;
+    d.textContent = onay;
+  } }, metin);
+  return d;
+}
 
 /** Alttan açılan panel. Odak ve Esc davranışı tarayıcının dialog öğesinden gelir. */
 export function panelAc(baslik, ...icerik) {

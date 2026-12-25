@@ -2,7 +2,7 @@ import { ayKisa, gunYalin, kategoriEtiketi, para, t } from '../i18n/index.js';
 import { veri } from '../data/index.js';
 import { ayinKayitlari, kategoriOzeti } from '../lib/kategoriOzeti.js';
 import { bugun, tarihOku } from '../lib/tarih.js';
-import { ad, el, ornekEtiketi } from './ortak.js';
+import { ad, bekliyorIsareti, durumEtiketi, el } from './ortak.js';
 import { aySecici, yilSecici } from './secici.js';
 
 const GRUPLAR = ['asan', 'butcesiz', 'icinde'];
@@ -51,7 +51,7 @@ export function kategorilerEkrani() {
   return {
     kok: el('div', { class: 'ekran' },
       el('header', { class: 'bas' },
-        el('div', {}, el('h1', {}, t('gezinme.kategoriler')), ornekEtiketi()),
+        el('div', {}, el('h1', {}, t('gezinme.kategoriler')), durumEtiketi()),
         el('div', { class: 'seciciler' }, yillar.kok, aylar.kok)),
       govde),
     uyan: ciz,
@@ -101,7 +101,7 @@ function detayKur(k, ay) {
     sutunlar.forEach((s, i) => s.setAttribute('aria-pressed', i + 1 === a));
     secim.textContent = t('genel.ayTutar', { ay: ayKisa(a), tutar: para(k.aylik[a - 1]) });
     liste.replaceChildren(...ayinKayitlari(k.kayitlar, a).map((x) => el('div', { class: 'kayit' },
-      el('span', { class: 'ad' }, ad(x), ' ', el('span', { class: 'soluk' }, gunYalin(x.tarih))), el('span', { class: 'para' }, para(x.tutar)))));
+      el('span', { class: 'ad' }, ad(x), ' ', el('span', { class: 'soluk' }, gunYalin(x.tarih)), bekliyorIsareti(x)), el('span', { class: 'para' }, para(x.tutar)))));
   }
   sec(ay);
   return el('div', { class: 'detay' },

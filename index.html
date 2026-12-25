@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Yalnızca kendi dosyaları. 4. görevde Apps Script adresi connect-src'ye eklenecek. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'">
+<!-- Kendi dosyaları ve Apps Script. Yanıt googleusercontent.com'a yönlendirmeyle gelir. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'">
 <meta name="theme-color" content="#F3F4F6">
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex">

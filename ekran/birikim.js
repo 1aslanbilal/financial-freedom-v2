@@ -4,7 +4,7 @@ import { birikimOzeti, hedefSatirlari } from '../lib/birikim.js';
 import { bugun, tarihOku } from '../lib/tarih.js';
 import { yaklasanlar } from '../lib/yaklasan.js';
 import { gelirPaneliAc } from './gelir.js';
-import { ad, el, kisaDugme, ornekEtiketi } from './ortak.js';
+import { ad, bekliyorIsareti, durumEtiketi, el, kisaDugme } from './ortak.js';
 import { yilSecici } from './secici.js';
 
 export function birikimEkrani() {
@@ -41,7 +41,7 @@ export function birikimEkrani() {
 
   return {
     kok: el('div', { class: 'ekran' },
-      el('header', { class: 'bas' }, el('div', {}, el('h1', {}, t('gezinme.birikim')), ornekEtiketi()), secici.kok),
+      el('header', { class: 'bas' }, el('div', {}, el('h1', {}, t('gezinme.birikim')), durumEtiketi()), secici.kok),
       govde),
     uyan: ciz,
   };
@@ -121,7 +121,7 @@ function inceCubuk(pay, sinif) {
 }
 
 const odeme = (k) => el('div', { class: 'odeme-satir' },
-  el('div', { class: 'ad-tutar' }, el('span', { class: 'ad' }, ad(k)), el('span', { class: 'para' }, para(k.tutar))),
+  el('div', { class: 'ad-tutar' }, el('span', { class: 'ad' }, ad(k), bekliyorIsareti(k)), el('span', { class: 'para' }, para(k.tutar))),
   k.taksit ? inceCubuk(k.taksit.no / k.taksit.adet, 'harcanan') : null,
   el('div', { class: 'kucuk-ad' }, k.taksit ? t('yaklasan.taksit', { gun: gunYalin(k.tarih), ...k.taksit }) : gunYalin(k.tarih)));
 

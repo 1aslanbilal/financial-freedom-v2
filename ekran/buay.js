@@ -6,7 +6,8 @@ import { ayOzeti } from '../lib/ozet.js';
 import { ayKaydir, bugun, tarihOku, tarihYaz } from '../lib/tarih.js';
 import { ayarlariAc } from './ayarlar.js';
 import { gelirPaneliAc } from './gelir.js';
-import { ad, el, ikon, kisaDugme, ornekEtiketi, svg } from './ortak.js';
+import { atlananMetni, bekleyenSatiri } from './bekleyen.js';
+import { ad, bekliyorIsareti, durumEtiketi, el, ikon, kisaDugme, svg } from './ortak.js';
 
 export function buayEkrani() {
   let { yil, ay } = tarihOku(bugun());
@@ -42,18 +43,23 @@ export function buayEkrani() {
     sonraki.disabled = ay === 12 && yil >= Math.max(...yillar);
     gelir = v.gelirler[ay - 1] ?? null;
     const o = ayOzeti({ kayitlar: v.kayitlar, butceler: v.butceler, gelir, hedefOrani: v.hedefOrani, yil, ay, bugun: bugun() });
-    govde.replaceChildren(...[toplamKarti(o, gelirAc), grafik(o, yil, ay), birikimKarti(o, v.hedefOrani, gelirAc), hareketler(o), buyukler(o)].filter(Boolean));
+    govde.replaceChildren(...[bekleyenSatiri({ yalnizUyari: true }), atlanan(), toplamKarti(o, gelirAc), grafik(o, yil, ay), birikimKarti(o, v.hedefOrani, gelirAc), hareketler(o), buyukler(o)].filter(Boolean));
   }
   ciz();
 
   return {
     kok: el('div', { class: 'ekran buay' },
       el('header', { class: 'bas' },
-        el('div', { class: 'ay-sec' }, onceki, el('div', {}, baslik, ornekEtiketi()), sonraki),
+        el('div', { class: 'ay-sec' }, onceki, el('div', {}, baslik, durumEtiketi()), sonraki),
         el('button', { type: 'button', class: 'yuvarlak kartli', 'aria-label': t('ayarlar.baslik'), onclick: () => ayarlariAc({ yil, ay, gelir, degisince: ciz }) }, ikon('ayarlar', 22))),
       govde),
     uyan: ciz,
   };
+}
+
+function atlanan() {
+  const metin = atlananMetni();
+  return metin && el('p', { class: 'serit-not uyari' }, metin);
 }
 
 function toplamKarti(o, gelirAc) {
@@ -132,7 +138,7 @@ function hareketler({ sonHareketler }) {
   return el('section', { class: 'kart liste' }, el('h2', {}, t('buay.sonHareketler')),
     ...sonHareketler.map((k) => el('div', { class: 'hareket' },
       el('span', { class: 'daire' }, ikon(kategoriBul(k.kategori)?.id, 20)),
-      el('span', { class: 'ad' }, el('span', {}, ad(k)), el('span', { class: 'soluk' }, `${yakinGun(k.tarih)}, ${odemeEtiketi(k.odeme)}`)),
+      el('span', { class: 'ad' }, el('span', {}, ad(k)), el('span', { class: 'soluk' }, `${yakinGun(k.tarih)}, ${odemeEtiketi(k.odeme)}`, bekliyorIsareti(k))),
       el('span', { class: 'para' }, para(k.tutar)))));
 }
 
@@ -140,5 +146,5 @@ function buyukler({ enBuyukler, onlarsiz }) {
   if (!enBuyukler.length) return null;
   return el('section', { class: 'kart liste' }, el('h2', {}, t('buay.ucBuyuk')),
     el('div', { class: 'soluk' }, t('buay.onlarsiz', { tutar: para(onlarsiz) })),
-    ...enBuyukler.map((k) => el('div', { class: 'satir' }, el('span', { class: 'ad' }, ad(k)), el('span', { class: 'para' }, para(k.tutar)))));
+    ...enBuyukler.map((k) => el('div', { class: 'satir' }, el('span', { class: 'ad' }, ad(k), bekliyorIsareti(k)), el('span', { class: 'para' }, para(k.tutar)))));
 }

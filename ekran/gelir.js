@@ -3,7 +3,7 @@ import { veri } from '../data/index.js';
 import { gelirDegisimi, gelirTusla } from '../lib/gelir.js';
 import { ayOzeti } from '../lib/ozet.js';
 import { bugun } from '../lib/tarih.js';
-import { el, ikon, panelAc, secenekler, sigdir } from './ortak.js';
+import { el, ikon, onayliDugme, panelAc, secenekler, sigdir } from './ortak.js';
 
 const TUSLAR = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'sil'];
 const EN_COK_AY_ADI = 3;
@@ -13,7 +13,8 @@ export async function gelirPaneliAc({ yil, ay, kaydedince }) {
   let v;
   try { v = await veri.yilVerisi(yil); } catch { return; }
   const harcama = ayOzeti({ kayitlar: v.kayitlar, butceler: [], gelir: null, yil, ay, bugun: bugun() }).toplam;
-  const s = { metin: v.gelirler[ay - 1] ? String(v.gelirler[ay - 1]) : '', dokunuldu: false, sonrakiler: false, durum: '' };
+  const s = { metin: v.gelirler[ay - 1] ? String(v.gelirler[ay - 1]) : '', dokunuldu: false, sonrakiler: false, durum: '', hata: '' };
+  const girilmis = v.gelirler[ay - 1] !== null;
 
   const tutar = el('div', { class: 'tutar', 'aria-live': 'polite' });
   const sonuc = el('div', { class: 'ipucu gelir-sonuc' });
@@ -34,23 +35,27 @@ export async function gelirPaneliAc({ yil, ay, kaydedince }) {
     guncelle();
   }
 
-  async function kaydet() {
-    if (!deger() || s.durum === 'kaydediliyor') return;
+  function kaydet() { if (deger()) yaz({ tutar: deger(), sonrakiler: s.sonrakiler }); }
+  // Yalnızca seçili ayın hücresi boşalır.
+  const sil = () => yaz({ tutar: null, sonrakiler: false });
+
+  async function yaz(degisiklik) {
+    if (s.durum === 'kaydediliyor') return;
     s.durum = 'kaydediliyor';
     guncelle();
     let yanit;
-    try { yanit = await veri.gelirKaydet({ yil, ay, tutar: deger(), sonrakiler: s.sonrakiler }); } catch { yanit = { success: false }; }
+    try { yanit = await veri.gelirKaydet({ yil, ay, ...degisiklik }); } catch { yanit = { success: false }; }
     if (yanit.success) {
       p.close();
       kaydedince();
       return;
     }
-    s.durum = 'hata';
+    Object.assign(s, { durum: 'hata', hata: yanit.hata || t(yanit.neden === 'baglanti' ? 'gelir.baglanti' : 'gelir.hata') });
     guncelle();
   }
 
   function sonucMetni() {
-    if (s.durum === 'hata') return t('gelir.hata');
+    if (s.durum === 'hata') return s.hata;
     if (!deger()) return t('gelir.gir');
     const kalan = deger() - harcama;
     return kalan >= 0 ? t('gelir.oran', { oran: yuzde(kalan / deger()) }) : t('gelir.asiyor', { tutar: para(-kalan) });
@@ -81,7 +86,8 @@ export async function gelirPaneliAc({ yil, ay, kaydedince }) {
     el('div', { class: 'gelir-not', role: 'status' }, degisecek, farkli),
     el('div', { class: 'tuslar', role: 'group', 'aria-label': t('ekle.tuslar') }, ...TUSLAR.map((k) =>
       el('button', { type: 'button', 'aria-label': k === 'sil' ? t('ekle.sil') : null, onclick: () => bas(k) }, k === 'sil' ? ikon('sil', 26) : k))),
-    kaydetDugmesi);
+    kaydetDugmesi,
+    girilmis ? onayliDugme(t('gelir.sil'), t('gelir.silOnay', { ay: ayYalin(ay) }), sil) : null);
   p.classList.add('gelir-panel');
   p.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;

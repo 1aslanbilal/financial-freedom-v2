@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { mockOlustur } from '../data/mock.js';
-import { api } from '../data/api.js';
+import { bellekDepo } from '../araclar/bellek-depo.js';
+import { apiOlustur } from '../data/api.js';
 import { ayOzeti } from '../lib/ozet.js';
 import { kategoriBul, KATEGORILER, KISAYOLLAR, ODEMELER } from '../lib/eslesme.js';
 import metinler, { iyelikEki } from '../i18n/tr.js';
@@ -53,9 +54,13 @@ test('mock kaydet: taksite böler, aynı rid iki kez yazılmaz', async () => {
   assert.equal((await m.kaydet({ ...kayit, rid: 'y', taksit: 37 })).success, false);
 });
 
-test('api sağlayıcısı aynı arayüzde ama boş', async () => {
-  assert.deepEqual(Object.keys(api).sort(), Object.keys(mockOlustur()).sort());
+test('api, örnek sağlayıcının bütün işlevlerini taşır', async () => {
+  const api = apiOlustur({ depo: bellekDepo(), adres: '' }), m = mockOlustur();
+  for (const [ad, deger] of Object.entries(m)) assert.equal(typeof api[ad], typeof deger, ad);
+  assert.deepEqual(Object.keys(api.durum()).sort(), Object.keys(m.durum()).sort());
   await assert.rejects(api.yilVerisi(2026));
+  assert.equal((await m.gelirKaydet({ yil: 2026, ay: 3, tutar: null, sonrakiler: false })).success, true);
+  assert.deepEqual((await m.yilVerisi(2026)).gelirler.slice(1, 4), [100000, null, 100000]);
 });
 
 test('kategori eşlemesi', () => {
