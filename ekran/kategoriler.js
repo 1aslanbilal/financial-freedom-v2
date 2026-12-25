@@ -93,7 +93,7 @@ function detayKur(k, ay) {
   const enCok = Math.max(...k.aylik, 1);
   const sutunlar = k.aylik.map((v, i) => {
     const boy = el('span', { class: 'boy' });
-    boy.style.height = `${Math.max(3, Math.round((v / enCok) * 92))}px`;
+    boy.style.height = `${v > 0 ? Math.max(3, Math.round((v / enCok) * 92)) : 0}px`;
     return el('button', { type: 'button', 'aria-label': t('genel.ayTutar', { ay: ayKisa(i + 1), tutar: para(v) }), onclick: () => sec(i + 1) },
       boy, el('span', { class: 'ay' }, ayKisa(i + 1)));
   });

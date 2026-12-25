@@ -30,6 +30,8 @@ Anahtar ekranı, API bağlantısı, IndexedDB kuyruğu. Tekrar kontrolü bugün 
 ## 5. Gelir düzenleme
 `💵 Gelirler` sekmesinde ilgili yıl ve ayın hücresine yazar. Dashboard ve Aylık Bütçe kendiliğinden güncellenir.
 
+- Girilmiş gelir silinebilir: hücre boşalır (0 yazılmaz) ve ay "Gelir girilmedi" durumuna döner.
+
 ## Sonra
 Yeni kategori ekleme (bütçe satırı, formül ve açılır liste birlikte), web bildirimi, İngilizce (`i18n/en.js` ve Ayarlar'da dil seçimi).
 

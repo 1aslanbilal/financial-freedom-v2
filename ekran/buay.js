@@ -115,10 +115,11 @@ function birikimKarti({ birikim: b, donem }, gelirAc) {
   const cubuk = el('div', { class: 'dolu' });
   cubuk.style.width = `${b.ilerleme * 100}%`;
   const hedef = yuzde(HEDEF_ORANI);
+  const asti = b.tutar < 0;
   return el('section', { class: 'kart' },
     el('div', { class: 'ikili' },
-      el('div', {}, el('div', { class: 'soluk' }, t(`birikim.${donem}`)),
-        el('div', { class: b.tutar < 0 ? 'buyuk uyari' : 'buyuk iyi' }, para(b.tutar))),
+      el('div', {}, el('div', { class: 'soluk' }, t(asti ? 'yil.asan' : `birikim.${donem}`)),
+        el('div', { class: asti ? 'buyuk uyari' : 'buyuk iyi' }, para(Math.abs(b.tutar)))),
       el('div', {}, el('div', { class: 'soluk' }, t('birikim.hedef')), el('div', { class: 'buyuk' }, para(b.hedef)))),
     el('div', { class: 'cubuk', role: 'img', 'aria-label': t('birikim.cubuk', { oran: yuzde(b.ilerleme) }) }, cubuk),
     el('div', { class: 'soluk' }, b.oran === null || b.oran < 0
