@@ -14,7 +14,7 @@ Her görev ayrı bir dalda yapılır, onaydan sonra `main`'e alınır.
 Yıllık özet, Kategoriler, Yaklaşan, Ayarlar (mock veriyle). Yıllık özet ve Kategoriler'de yıl seçici; örnek veri iki yıl içerir.
 
 ## 3. Apps Script okuma uç noktası
-`action: "veri"`, `yil` parametresiyle: o yılın kayıtları, gelirleri, bütçeler ve kayıt bulunan yılların listesi. Geçmiş yılın geliri `📦 {yıl} Özet` sekmesinden okunur. Eylem gelmezse bugünkü kayıt davranışı aynen sürer. Mevcut kodu kullanıcıdan iste.
+`action: "veri"`, `yil` parametresiyle: o yılın kayıtları, gelirleri, bütçeler ve kayıt bulunan yılların listesi. Geçmiş yılın kayıtları `📦 {yıl} Kayıtlar`, gelirleri `📦 {yıl} Özet` sekmesinden okunur. Eylem gelmezse bugünkü kayıt davranışı aynen sürer. Mevcut kodu kullanıcıdan iste.
 
 ## 4. Gerçek veri ve çevrimdışı kayıt
 Anahtar ekranı, API bağlantısı, IndexedDB kuyruğu. Tekrar kontrolü bugün 6 saatlik önbellekte; işlenen `rid` değerlerini kalıcı sakla ki geç giden kayıt iki kez yazılmasın.

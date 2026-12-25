@@ -21,9 +21,10 @@ Tek kullanıcılı kişisel harcama uygulaması. iPhone ana ekranına ve Mac Doc
 - `📅 Aylık Bütçe`: bütçeler B12:C19 ve B23:C31. C7 seçili ayın geliri, I2 seçili ay. Satırları adla bul, sabit adres kullanma.
 - Ad farkları: `Ulaşım (Akbil/Benzin)` = `Ulaşım`, `Diğer Zorunlu` = `Diğer`, `Abonelikler (...)` = `Abonelikler`. Adlardaki sondaki boşlukları kırp.
 - `📊 Dashboard`: B18:B29 ay adı, C18:C29 elle girilen aylık gelir, D:F formül. Formül hücrelerine yazma.
-- Bütün yılların kayıtları `📝 Harcama Kayıt` içinde kalır, yıl tarihten süzülür.
-- Dashboard'daki gelirler yalnızca içinde bulunulan yıla aittir. Kapanan yılın gelirleri `📦 2026 Özet` gibi `📦 {yıl} Özet` sekmesindedir.
-- Yıl seçici, kayıtlarda bulunan yılları listeler. Kapanmış yıllar salt okunurdur. Bir yılın geliri bulunamazsa ekran bunu açıkça söyler, 0 ₺ göstermez.
+- `📝 Harcama Kayıt` ve `📊 Dashboard` yalnızca içinde bulunulan yılı (ve ileri tarihli taksitleri) tutar. Yıl kapanınca eski kayıtlar buradan çıkar, yeni yıl 6. satırdan başlar.
+- Kapanan yıl aynı dosyada sabit değerlerle durur: `📦 {yıl} Kayıtlar` (Harcama Kayıt ile aynı sütunlar), `📦 {yıl} Özet` (aylık gelir, gider, birikim ve kategori tablosu), `📦 {yıl} Analiz` (grafikler). İlk arşiv 2 Ocak 2027'de 2026 için oluşturulacak.
+- Yıl seçici, içinde bulunulan yılı ve `📦 {yıl} Kayıtlar` sekmesi olan yılları listeler. Arşiv yılları salt okunurdur, yeni kayıt oraya yazılmaz. Arşiv eksikse ekran bunu açıkça söyler, 0 ₺ göstermez.
+- Yılı aşan bir taksitin eski ayları arşivde, kalanları Harcama Kayıt'tadır. `#KOD` ile birleştir.
 
 ## Dil
 Uygulama şimdilik yalnızca Türkçe, ama ikinci dil sonradan ekranlara dokunmadan eklenebilmeli.
