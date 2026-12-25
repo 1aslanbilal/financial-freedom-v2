@@ -5,15 +5,16 @@ Her görev ayrı bir dalda yapılır, onaydan sonra `main`'e alınır.
 ## 1. İskelet ve iki ekran (mock veriyle)
 - PWA iskeleti: `index.html`, `manifest.webmanifest`, service worker, ikon, alt gezinme.
 - Tema: Otomatik / Açık / Koyu.
+- Metinler `i18n/tr.js` içinde, kategori eşlemesi tek dosyada (CLAUDE.md, Dil).
 - `data/` katmanı: `mock` ve `api` sağlayıcıları aynı arayüzü kullanır.
 - **Ekle** ve **Bu ay** ekranları.
 - Bitti sayılması için: testler geçer, 390x844 açık/koyu ekran görüntüleri taslakla uyumlu, canlı Sheet'e hiç istek gitmez.
 
 ## 2. Diğer ekranlar
-Yıllık özet, Kategoriler, Yaklaşan, Ayarlar (mock veriyle).
+Yıllık özet, Kategoriler, Yaklaşan, Ayarlar (mock veriyle). Yıllık özet ve Kategoriler'de yıl seçici; örnek veri iki yıl içerir.
 
 ## 3. Apps Script okuma uç noktası
-`action: "veri"`: kayıtlar, bütçeler, gelirler. Eylem gelmezse bugünkü kayıt davranışı aynen sürer. Mevcut kodu kullanıcıdan iste.
+`action: "veri"`, `yil` parametresiyle: o yılın kayıtları, gelirleri, bütçeler ve kayıt bulunan yılların listesi. Geçmiş yılın geliri `📦 {yıl} Özet` sekmesinden okunur. Eylem gelmezse bugünkü kayıt davranışı aynen sürer. Mevcut kodu kullanıcıdan iste.
 
 ## 4. Gerçek veri ve çevrimdışı kayıt
 Anahtar ekranı, API bağlantısı, IndexedDB kuyruğu. Tekrar kontrolü bugün 6 saatlik önbellekte; işlenen `rid` değerlerini kalıcı sakla ki geç giden kayıt iki kez yazılmasın.
@@ -22,4 +23,6 @@ Anahtar ekranı, API bağlantısı, IndexedDB kuyruğu. Tekrar kontrolü bugün 
 Dashboard'daki ayın gelir hücresi; o ay seçiliyse Aylık Bütçe C7 de güncellenir.
 
 ## Sonra
-Yeni kategori ekleme (bütçe satırı, formül ve açılır liste birlikte), web bildirimi.
+Yeni kategori ekleme (bütçe satırı, formül ve açılır liste birlikte), web bildirimi, İngilizce (`i18n/en.js` ve Ayarlar'da dil seçimi).
+
+Başkalarına açmak ayrı bir iştir: her kullanıcıya ayrı veri alanı ve giriş gerekir. `data/` katmanı bu yüzden ayrı tutulur.

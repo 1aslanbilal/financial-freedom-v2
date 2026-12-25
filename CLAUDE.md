@@ -21,7 +21,18 @@ Tek kullanıcılı kişisel harcama uygulaması. iPhone ana ekranına ve Mac Doc
 - `📅 Aylık Bütçe`: bütçeler B12:C19 ve B23:C31. C7 seçili ayın geliri, I2 seçili ay. Satırları adla bul, sabit adres kullanma.
 - Ad farkları: `Ulaşım (Akbil/Benzin)` = `Ulaşım`, `Diğer Zorunlu` = `Diğer`, `Abonelikler (...)` = `Abonelikler`. Adlardaki sondaki boşlukları kırp.
 - `📊 Dashboard`: B18:B29 ay adı, C18:C29 elle girilen aylık gelir, D:F formül. Formül hücrelerine yazma.
-- Ocak 2027'de 2026 kayıtları arşiv sekmelerine taşınacak. Geçmiş yıl verisi yoksa ekran bunu açıkça söylemeli.
+- Bütün yılların kayıtları `📝 Harcama Kayıt` içinde kalır, yıl tarihten süzülür.
+- Dashboard'daki gelirler yalnızca içinde bulunulan yıla aittir. Kapanan yılın gelirleri `📦 2026 Özet` gibi `📦 {yıl} Özet` sekmesindedir.
+- Yıl seçici, kayıtlarda bulunan yılları listeler. Kapanmış yıllar salt okunurdur. Bir yılın geliri bulunamazsa ekran bunu açıkça söyler, 0 ₺ göstermez.
+
+## Dil
+Uygulama şimdilik yalnızca Türkçe, ama ikinci dil sonradan ekranlara dokunmadan eklenebilmeli.
+- Ekranda görünen bütün metinler `i18n/tr.js` içinde anahtarla durur. Ekran koduna doğrudan metin yazma.
+- Sheet'e her dilde aynı veri gider: kategori ve ödeme yöntemi Sheet'teki Türkçe adıyla, tutar sayı olarak, tarih `YYYY-AA-GG` olarak. Çevrilen yalnızca ekrandaki etikettir.
+- Kategorilerin kod içinde sabit bir kimliği vardır (örnek: `market`). Kimlik, Sheet adı ve etiket tek dosyada eşlenir. Eşlemede olmayan kategori Sheet'teki adıyla gösterilir.
+- Taksit notu `Taksit k/n · #KOD` biçimi çevrilmez.
+- Tarih ve tutar gösterimi `Intl` ile, seçili dile göre. Para birimi ₺ kalır.
+- Dil seçimi ekranı ikinci dil gelene kadar görünmez.
 
 ## Güvenlik
 - Okuma uç noktası finansal veri döndürür: `API_KEY` tanımlı değilse de istek reddedilmeli (varsayılan kapalı).
