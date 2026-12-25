@@ -1,0 +1,55 @@
+import metinler, { YEREL } from './tr.js';
+import { kategoriBul, odemeBul } from '../lib/eslesme.js';
+import { bugun, dun, tarihOku } from '../lib/tarih.js';
+
+export function t(anahtar, alanlar = {}) {
+  const m = metinler[anahtar];
+  if (m === undefined) return anahtar;
+  if (typeof m === 'function') return m(alanlar);
+  return m.replace(/\{(\w+)\}/g, (_, ad) => alanlar[ad]);
+}
+
+const tamSayi = new Intl.NumberFormat(YEREL, { maximumFractionDigits: 0 });
+const kesirli = new Intl.NumberFormat(YEREL, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const yuzdeBicimi = new Intl.NumberFormat(YEREL, { style: 'percent', maximumFractionDigits: 0 });
+const tarihBicimi = (secenek) => {
+  const b = new Intl.DateTimeFormat(YEREL, { ...secenek, timeZone: 'UTC' });
+  return (yil, ay, gun) => b.format(new Date(Date.UTC(yil, ay - 1, gun)));
+};
+const ayBicimi = tarihBicimi({ month: 'long' });
+const ayYilBicimi = tarihBicimi({ month: 'long', year: 'numeric' });
+const gunAyBicimi = tarihBicimi({ day: 'numeric', month: 'long' });
+const gunAyYilBicimi = tarihBicimi({ day: 'numeric', month: 'long', year: 'numeric' });
+
+export const ONDALIK = kesirli.formatToParts(1.5).find((p) => p.type === 'decimal').value;
+export const sayi = (n) => tamSayi.format(n);
+export const yuzde = (oran) => yuzdeBicimi.format(oran);
+/** Kuruş yalnızca varsa gösterilir. */
+export const para = (n) => t('para', { n: (Math.round(n * 100) % 100 ? kesirli : tamSayi).format(n) });
+
+/** Tuş takımı metni: "12.5" → "12,5" */
+export function yazilanTutar(metin) {
+  const [tam, kesir] = metin.split('.');
+  return t('para', { n: sayi(Number(tam) || 0) + (kesir === undefined ? '' : ONDALIK + kesir) });
+}
+
+const buYil = () => tarihOku(bugun()).yil;
+export const ayAdi = (yil, ay) => (yil === buYil() ? ayBicimi : ayYilBicimi)(yil, ay, 1);
+export function gunAdi(iso) {
+  const { yil, ay, gun } = tarihOku(iso);
+  return (yil === buYil() ? gunAyBicimi : gunAyYilBicimi)(yil, ay, gun);
+}
+export function yakinGun(iso) {
+  const b = bugun();
+  return iso === b ? t('gun.bugun') : iso === dun(b) ? t('gun.dun') : gunAdi(iso);
+}
+
+/** Eşlemede olmayan kategori Sheet'teki adıyla görünür. */
+export const kategoriEtiketi = (sheetAdi) => {
+  const k = kategoriBul(sheetAdi);
+  return k ? t(k.etiket) : String(sheetAdi).trim();
+};
+export const odemeEtiketi = (sheetAdi) => {
+  const o = odemeBul(sheetAdi);
+  return o ? t(o.etiket) : String(sheetAdi).trim();
+};

@@ -1,0 +1,143 @@
+// Örnek veri sağlayıcısı. Bütün rakamlar uydurmadır (docs/tasarim taslaklarından).
+// Kayıtlar yalnızca bellekte durur, sayfa yenilenince başa döner.
+import { kategori, odeme, odemeBul } from '../lib/eslesme.js';
+import { EN_COK_TAKSIT, kurus, taksitBol, taksitNotu } from '../lib/taksit.js';
+import { tarihOku, tarihYaz } from '../lib/tarih.js';
+
+const BUTCELER = {
+  kartborcu: 3000, fatura: 2500, internet: 1500, market: 15000, ulasim: 4000, saglik: 2000,
+  sigorta: 3000, diger: 3000, yemek: 6000, eglence: 2000, giyim: 4000, hobi: 3000,
+  abonelik: 1500, aile: 0, seyahat: 8000, bakim: 1500, ev: 0,
+};
+
+// 2026 Ocak–Kasım kategori toplamları.
+const AYLIK = {
+  kartborcu: [1900, 1600, 2500, 1500, 2300, 2000, 1500, 2300, 1400, 2100, 1500],
+  fatura: [1300, 1800, 2400, 1300, 1500, 2100, 2500, 2000, 1700, 2600, 1200],
+  internet: [1400, 900, 800, 800, 1000, 1400, 800, 1200, 1300, 1000, 1200],
+  market: [7300, 7300, 8600, 12900, 10600, 9600, 12000, 10800, 9400, 13900, 13000],
+  ulasim: [2400, 3200, 3100, 3900, 3600, 2500, 4200, 2100, 2800, 3600, 2200],
+  saglik: [1500, 900, 1700, 1800, 1600, 2000, 1300, 1700, 1600, 1600, 1400],
+  sigorta: [2900, 3100, 2200, 2500, 1500, 2600, 2500, 3100, 2800, 1900, 0], // Kasım: kasko taksiti
+  diger: [2600, 1400, 2200, 1700, 1600, 1500, 2700, 1600, 1800, 2100, 2900],
+  yemek: [3000, 4300, 4700, 5900, 5600, 5800, 3700, 4200, 4000, 5900, 6100],
+  eglence: [1100, 1100, 1200, 1200, 1500, 1600, 1200, 900, 1400, 1300, 1600],
+  giyim: [4100, 3500, 3000, 3300, 3400, 1900, 4000, 3700, 3900, 3700, 2700],
+  hobi: [2100, 1500, 2500, 1500, 1500, 1700, 1600, 2000, 1400, 1400, 1600],
+  abonelik: [800, 1000, 700, 1500, 1200, 800, 900, 1000, 1000, 800, 1400],
+  aile: [2600, 1800, 1900, 1300, 1300, 1600, 1500, 2400, 1400, 1200, 2600],
+  seyahat: [0, 0, 1500, 0, 0, 3000, 34000, 2000, 0, 0, 0],
+  bakim: [1400, 1200, 1400, 1000, 900, 1400, 1600, 1400, 1400, 1400, 1300],
+  ev: [1500, 1900, 1700, 1200, 1200, 1500, 1500, 2200, 2600, 1800, 2500],
+};
+
+// Kategori toplamının ay içine dağılımı: açıklama ve günler.
+const DAGILIM = {
+  kartborcu: ['Kart borcu', 10], fatura: ['Elektrik faturası', 8], internet: ['Ev interneti', 12],
+  market: ['Haftalık market', 3, 11, 18, 26], ulasim: ['Akbil', 2, 17], saglik: ['Eczane', 14],
+  sigorta: ['Sağlık sigortası', 6], diger: ['Muhtelif', 21], yemek: ['Restoran', 5, 13, 20, 27],
+  eglence: ['Sinema', 22], giyim: ['Kıyafet', 16], hobi: ['Spor salonu', 1], abonelik: ['Müzik ve dizi', 4],
+  aile: ['Aile yemeği', 24], seyahat: ['Tatil', 9], bakim: ['Berber', 19], ev: ['Ev eşyası', 23],
+};
+
+// [gün, açıklama, kategori, tutar, ödeme]
+const ARALIK_2026 = [
+  [1, 'Haftalık market', 'market', 2400], [1, 'Benzin', 'ulasim', 600],
+  [2, 'Dizi platformu', 'abonelik', 800, 'kredi'],
+  [3, 'Elektrik faturası', 'fatura', 1400, 'havale'],
+  [4, 'Öğle yemeği', 'yemek', 800],
+  [5, 'Haftalık market', 'market', 2100],
+  [6, 'Akşam yemeği', 'yemek', 1400, 'kredi'],
+  [7, 'Spor salonu', 'hobi', 1500, 'kredi'],
+  [8, 'Uçak bileti', 'seyahat', 8000, 'kredi'],
+  [9, 'Müzik aboneliği', 'abonelik', 400, 'kredi'],
+  [10, 'Ev interneti', 'internet', 1000, 'havale'], [10, 'Su faturası', 'fatura', 600, 'havale'],
+  [11, 'Dizüstü bilgisayar', 'ev', 17000, 'kredi'],
+  [12, 'Kahvaltı', 'yemek', 600],
+  [13, 'Haftalık market', 'market', 2400],
+  [14, 'Sinema', 'eglence', 500, 'nakit'],
+  [15, 'Mont', 'giyim', 3300, 'kredi'], [15, 'Eczane', 'saglik', 2500], [15, 'Doğum günü yemeği', 'yemek', 2500, 'kredi'],
+  [15, 'Haftalık market', 'market', 2500], [15, 'Hediye', 'diger', 1700],
+  [16, 'Mobilya', 'ev', 7000, 'kredi'],
+  [17, 'Akbil', 'ulasim', 500],
+  [18, 'Manav', 'market', 500, 'nakit'],
+  [19, 'Benzin', 'ulasim', 1800],
+  [20, 'Market', 'market', 1400], [20, 'Kargo', 'diger', 300],
+  [21, 'Akşam yemeği', 'yemek', 1500, 'kredi'],
+  [22, 'Kasap', 'market', 600], [22, 'Berber', 'bakim', 500, 'nakit'], [22, 'Kahve', 'yemek', 200], [22, 'Otopark', 'ulasim', 100, 'nakit'],
+  [23, 'Şampuan', 'bakim', 150], [23, 'Çay', 'yemek', 100, 'nakit'], [23, 'Fırın', 'market', 100], [23, 'Kozmetik', 'bakim', 350, 'kredi'],
+  [24, 'Restoran', 'yemek', 900],
+];
+
+const OCAK_2027 = [
+  [2, 'Haftalık market', 'market', 2600], [4, 'Benzin', 'ulasim', 1500],
+  [6, 'Elektrik faturası', 'fatura', 1650.5, 'havale'], [9, 'Restoran', 'yemek', 1200, 'kredi'],
+];
+
+const satir = (tarih, aciklama, kat, tutar, od = 'banka', not = '') =>
+  ({ tarih, aciklama, kategori: kategori(kat).sheet, tutar, odeme: odeme(od).sheet, not });
+
+const taksitli = (tarih, aciklama, kat, toplam, adet, kod) =>
+  taksitBol(toplam, adet, tarih).map((p) => satir(p.tarih, aciklama, kat, p.tutar, 'kredi', taksitNotu(p.no, adet, kod)));
+
+function ornekKayitlar() {
+  const liste = [];
+  for (const [kat, aylar] of Object.entries(AYLIK)) {
+    const [aciklama, ...gunler] = DAGILIM[kat];
+    aylar.forEach((toplam, i) => {
+      if (!toplam) return;
+      const pay = Math.floor(toplam / gunler.length);
+      gunler.forEach((gun, j) => liste.push(satir(tarihYaz(2026, i + 1, gun), aciklama, kat,
+        j ? pay : toplam - pay * (gunler.length - 1))));
+    });
+  }
+  // Yılı aşan taksit: 30 Kasım 2026 – 30 Temmuz 2027, Şubat'ta 28'ine düşer.
+  liste.push(...taksitli('2026-11-30', 'Kasko', 'sigorta', 18000, 9, 'KSK1'));
+  for (const [gun, ...k] of ARALIK_2026) liste.push(satir(tarihYaz(2026, 12, gun), ...k));
+  for (const [gun, ...k] of OCAK_2027) liste.push(satir(tarihYaz(2027, 1, gun), ...k));
+  // Kuruş farkı son taksitte: 3.333,33 + 3.333,33 + 3.333,34
+  liste.push(...taksitli('2027-01-15', 'Telefon', 'ev', 10000, 3, 'TLF1'));
+  return liste;
+}
+
+const GELIRLER = {
+  2026: Array(12).fill(100000),
+  2027: [110000, 110000, ...Array(10).fill(null)],
+};
+
+export function mockOlustur() {
+  const kayitlar = ornekKayitlar();
+  const islenen = new Map();
+  return {
+    ornek: true,
+
+    async yilVerisi(yil) {
+      return {
+        yil,
+        yillar: [...new Set(kayitlar.map((k) => tarihOku(k.tarih).yil))].sort(),
+        kayitlar: kayitlar.filter((k) => tarihOku(k.tarih).yil === yil).map((k) => ({ ...k })),
+        gelirler: [...(GELIRLER[yil] ?? Array(12).fill(null))],
+        butceler: Object.entries(BUTCELER).map(([id, tutar]) => ({ kategori: kategori(id).sheet, tutar })),
+      };
+    },
+
+    async kaydet({ rid, tarih, aciklama, kategori: kat, tutar, odeme: od, not = '', taksit }) {
+      if (islenen.has(rid)) return { success: true, mesaj: 'Zaten kayıtlı', adet: islenen.get(rid), tekrar: true };
+      if (!rid || !(kurus(tutar) > 0)) return { success: false, hata: 'Geçersiz kayıt' };
+      const adet = taksit > 1 ? taksit : 1;
+      if (adet > 1 && (odemeBul(od)?.id !== 'kredi' || adet > EN_COK_TAKSIT || !Number.isInteger(adet))) {
+        return { success: false, hata: 'Geçersiz taksit' };
+      }
+      const kod = rid.replace(/\W/g, '').slice(0, 4).toUpperCase();
+      for (const p of taksitBol(tutar, adet, tarih)) {
+        const taksitMetni = adet > 1 ? taksitNotu(p.no, adet, kod) : '';
+        kayitlar.push({ tarih: p.tarih, aciklama, kategori: kat, tutar: p.tutar, odeme: od,
+          not: [not, taksitMetni].filter(Boolean).join(' ') });
+      }
+      islenen.set(rid, adet);
+      return { success: true, mesaj: 'Kaydedildi', adet, tekrar: false };
+    },
+  };
+}
+
+export const mock = mockOlustur();

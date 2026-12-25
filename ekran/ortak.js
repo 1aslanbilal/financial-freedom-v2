@@ -1,0 +1,84 @@
+import { t } from '../i18n/index.js';
+import { veri } from '../data/index.js';
+
+/** Metinler hep düğüm olarak eklenir, innerHTML kullanılmaz. */
+export function el(ad, ozellikler = {}, ...cocuklar) {
+  const d = document.createElement(ad);
+  ozellikVer(d, ozellikler);
+  d.append(...cocuklar.filter((c) => c !== null && c !== undefined));
+  return d;
+}
+
+export function svg(ad, ozellikler = {}, ...cocuklar) {
+  const d = document.createElementNS('http://www.w3.org/2000/svg', ad);
+  ozellikVer(d, ozellikler);
+  d.append(...cocuklar);
+  return d;
+}
+
+function ozellikVer(d, ozellikler) {
+  for (const [ad, deger] of Object.entries(ozellikler)) {
+    if (ad.startsWith('on')) d.addEventListener(ad.slice(2), deger);
+    else if (deger !== null && deger !== undefined && deger !== false) d.setAttribute(ad, deger === true ? '' : deger);
+  }
+}
+
+const IKONLAR = {
+  // gezinme ve düğmeler
+  ekle: ['M12 5v14M5 12h14'],
+  buay: ['M3 18l6-6 4 3 8-10'],
+  kategoriler: ['M4 6h16M4 12h11M4 18h6'],
+  yaklasan: ['M7 5h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM4 10h16M9 3v4M15 3v4'],
+  geri: ['M15 5l-7 7 7 7'],
+  ileri: ['M9 5l7 7-7 7'],
+  kapat: ['M6 6l12 12M18 6L6 18'],
+  sil: ['M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11.5 9.500l5 5M16.500 9.500l-5 5'],
+  ayarlar: ['M4 7h9M17 7h3M4 17h3M11 17h9', [15, 7, 2], [9, 17, 2]],
+  gelir: ['M12 4v11M7 10l5 5 5-5M5 20h14'],
+  yil: ['M5 20V10M12 20V4M19 20v-7'],
+  tumu: ['M6 4h2.500a2 2 0 0 1 2 2v2.500a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM15.500 4H18a2 2 0 0 1 2 2v2.500a2 2 0 0 1-2 2h-2.500a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6 13.500h2.500a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.500a2 2 0 0 1 2-2zM15.500 13.500H18a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-2.500a2 2 0 0 1-2-2v-2.500a2 2 0 0 1 2-2z'],
+  // kategoriler
+  market: ['M4 5h2l2 10h9l2-7H7', [9.5, 19, 1.3], [16, 19, 1.3]],
+  yemek: ['M7 4v7M4.500 4v4a2.500 2.500 0 0 0 5 0V4M7 11v9M17 4c-2.500 1-3 5-3 8h3v8'],
+  ulasim: ['M5 16v-4l2-5h10l2 5v4zM5 12h14', [8, 17, 1.6], [16, 17, 1.6]],
+  saglik: ['M9.500 4h5v5.500H20v5h-5.500V20h-5v-5.500H4v-5h5.500z'],
+  bakim: ['M12 3c3 4 5.500 7 5.500 10.500a5.500 5.500 0 0 1-11 0C6.500 10 9 7 12 3z'],
+  ev: ['M4 11l8-7 8 7M6 10v10h12V10'],
+  fatura: ['M13 3L6 13h5l-1 8 8-11h-6z'],
+  kartborcu: ['M4 6h16v12H4zM4 10h16'],
+  sigorta: ['M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z'],
+  genel: ['M4 4h8l8 8-8 8-8-8z', [8.5, 8.5, 1]],
+};
+
+export function ikon(ad, boy = 24) {
+  const parcalar = (IKONLAR[ad] ?? IKONLAR.genel).map((p) => (typeof p === 'string'
+    ? svg('path', { d: p })
+    : svg('circle', { cx: p[0], cy: p[1], r: p[2] })));
+  return svg('svg', { class: 'ikon', 'aria-hidden': 'true', width: boy, height: boy, viewBox: '0 0 24 24' }, ...parcalar);
+}
+
+/** Örnek veri kullanılırken başlığın altında görünen uyarı. */
+export const ornekEtiketi = () => (veri.ornek ? el('span', { class: 'ornek' }, t('ornek.etiket')) : null);
+
+/** Alttan açılan panel. Odak ve Esc davranışı tarayıcının dialog öğesinden gelir. */
+export function panelAc(baslik, ...icerik) {
+  const d = el('dialog', { class: 'panel', 'aria-label': baslik, onclose: () => d.remove(),
+    onclick: (e) => { if (e.target === d) d.close(); } },
+  el('div', { class: 'panel-ic' },
+    el('div', { class: 'panel-bas' }, el('h2', {}, baslik),
+      el('button', { type: 'button', class: 'yuvarlak', 'aria-label': t('kapat'), onclick: () => d.close() }, ikon('kapat', 20))),
+    ...icerik));
+  document.body.append(d);
+  d.showModal();
+  return d;
+}
+
+/** Tek seçimli düğme grubu. */
+export function secenekler({ sinif, ad, liste, sec }) {
+  const dugmeler = liste.map(({ deger, etiket }) =>
+    el('button', { type: 'button', onclick: () => sec(deger) }, etiket));
+  return {
+    kok: el('div', { class: sinif, role: 'group', 'aria-label': ad }, ...dugmeler),
+    guncelle: (secili) => liste.forEach(({ deger }, i) => dugmeler[i].setAttribute('aria-pressed', deger === secili)),
+  };
+}
