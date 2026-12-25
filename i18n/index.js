@@ -28,8 +28,10 @@ export const sayiKisa = (n) => new Intl.NumberFormat(YEREL, { maximumFractionDig
 /** "Temmuz ve Eylül" */
 export const liste = (ogeler) => new Intl.ListFormat(YEREL, { type: 'conjunction' }).format(ogeler);
 export const yuzde = (oran) => yuzdeBicimi.format(oran);
+/** Para birimi yazmadan tutar. */
+export const tutarYalin = (n) => (Math.round(n * 100) % 100 ? kesirli : tamSayi).format(n);
 /** Kuruş yalnızca varsa gösterilir. */
-export const para = (n) => t('para', { n: (Math.round(n * 100) % 100 ? kesirli : tamSayi).format(n) });
+export const para = (n) => t('para', { n: tutarYalin(n) });
 
 /** Tuş takımı metni: "12.5" → "12,5" */
 export function yazilanTutar(metin) {

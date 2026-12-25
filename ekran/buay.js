@@ -2,7 +2,7 @@ import { ayAdi, gunAdi, odemeEtiketi, para, sayi, t, yakinGun, yuzde } from '../
 import { veri } from '../data/index.js';
 import { kategoriBul } from '../lib/eslesme.js';
 import { grafikHesapla, SAG, SOL, TABAN } from '../lib/grafik.js';
-import { ayOzeti, HEDEF_ORANI } from '../lib/ozet.js';
+import { ayOzeti } from '../lib/ozet.js';
 import { ayKaydir, bugun, tarihOku, tarihYaz } from '../lib/tarih.js';
 import { ayarlariAc } from './ayarlar.js';
 import { gelirPaneliAc } from './gelir.js';
@@ -41,8 +41,8 @@ export function buayEkrani() {
     onceki.disabled = ay === 1 && yil <= Math.min(...yillar);
     sonraki.disabled = ay === 12 && yil >= Math.max(...yillar);
     gelir = v.gelirler[ay - 1] ?? null;
-    const o = ayOzeti({ kayitlar: v.kayitlar, butceler: v.butceler, gelir, yil, ay, bugun: bugun() });
-    govde.replaceChildren(...[toplamKarti(o, gelirAc), grafik(o, yil, ay), birikimKarti(o, gelirAc), hareketler(o), buyukler(o)].filter(Boolean));
+    const o = ayOzeti({ kayitlar: v.kayitlar, butceler: v.butceler, gelir, hedefOrani: v.hedefOrani, yil, ay, bugun: bugun() });
+    govde.replaceChildren(...[toplamKarti(o, gelirAc), grafik(o, yil, ay), birikimKarti(o, v.hedefOrani, gelirAc), hareketler(o), buyukler(o)].filter(Boolean));
   }
   ciz();
 
@@ -106,7 +106,7 @@ function grafik(o, yil, ay) {
   return svg('svg', { class: 'grafik', viewBox: '0 0 390 180', role: 'img', 'aria-label': ozet }, ...cizim);
 }
 
-function birikimKarti({ birikim: b, donem }, gelirAc) {
+function birikimKarti({ birikim: b, donem }, hedefOrani, gelirAc) {
   if (!b) {
     return el('section', { class: 'kart gelir-yok' },
       el('div', {}, el('div', { class: 'baslik' }, t('birikim.gelirYok')), el('div', { class: 'soluk' }, t('birikim.gelirYokNot'))),
@@ -114,7 +114,7 @@ function birikimKarti({ birikim: b, donem }, gelirAc) {
   }
   const cubuk = el('div', { class: 'dolu' });
   cubuk.style.width = `${b.ilerleme * 100}%`;
-  const hedef = yuzde(HEDEF_ORANI);
+  const hedef = yuzde(hedefOrani);
   const asti = b.tutar < 0;
   return el('section', { class: 'kart' },
     el('div', { class: 'ikili' },

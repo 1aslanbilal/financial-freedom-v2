@@ -40,6 +40,11 @@ const DAGILIM = {
   aile: ['Aile yemeği', 24], seyahat: ['Tatil', 9], bakim: ['Berber', 19], ev: ['Ev eşyası', 23],
 };
 
+// 2025: her ay aynı kalemler, kalanı ev eşyası. Yıl toplamı 582.300.
+const TOPLAM_2025 = [46100, 44300, 47800, 45200, 48900, 47600, 71200, 49500, 44800, 46300, 45100, 45500];
+const HER_AY_2025 = { market: 14000, yemek: 6000, giyim: 5000, ulasim: 4000, fatura: 3000, hobi: 3000, saglik: 2000 };
+const TATIL_2025 = { ay: 7, tutar: 25000 };
+
 // [gün, açıklama, kategori, tutar, ödeme]
 const ARALIK_2026 = [
   [1, 'Haftalık market', 'market', 2400], [1, 'Benzin', 'ulasim', 600],
@@ -83,16 +88,22 @@ const satir = (tarih, aciklama, kat, tutar, od = 'banka', not = '') =>
 const taksitli = (tarih, aciklama, kat, toplam, adet, kod) =>
   taksitBol(toplam, adet, tarih).map((p) => satir(p.tarih, aciklama, kat, p.tutar, 'kredi', taksitNotu(p.no, adet, kod)));
 
+/** Kategorinin ay toplamını DAGILIM günlerine böler. */
+function dagit(yil, ay, kat, toplam) {
+  const [aciklama, ...gunler] = DAGILIM[kat];
+  const pay = Math.floor(toplam / gunler.length);
+  return gunler.map((gun, j) => satir(tarihYaz(yil, ay, gun), aciklama, kat, j ? pay : toplam - pay * (gunler.length - 1)));
+}
+
 function ornekKayitlar() {
   const liste = [];
+  TOPLAM_2025.forEach((toplam, i) => {
+    const kalemler = { ...HER_AY_2025, ...(i + 1 === TATIL_2025.ay ? { seyahat: TATIL_2025.tutar } : {}) };
+    const ev = toplam - Object.values(kalemler).reduce((a, b) => a + b, 0);
+    for (const [kat, tutar] of Object.entries({ ...kalemler, ev })) liste.push(...dagit(2025, i + 1, kat, tutar));
+  });
   for (const [kat, aylar] of Object.entries(AYLIK)) {
-    const [aciklama, ...gunler] = DAGILIM[kat];
-    aylar.forEach((toplam, i) => {
-      if (!toplam) return;
-      const pay = Math.floor(toplam / gunler.length);
-      gunler.forEach((gun, j) => liste.push(satir(tarihYaz(2026, i + 1, gun), aciklama, kat,
-        j ? pay : toplam - pay * (gunler.length - 1))));
-    });
+    aylar.forEach((toplam, i) => { if (toplam) liste.push(...dagit(2026, i + 1, kat, toplam)); });
   }
   // Yılı aşan taksit: 30 Kasım 2026 – 30 Temmuz 2027, Şubat'ta 28'ine düşer.
   liste.push(...taksitli('2026-11-30', 'Kasko', 'sigorta', 18000, 9, 'KSK1'));
@@ -103,7 +114,16 @@ function ornekKayitlar() {
   return liste;
 }
 
+const HEDEF_ORANI = 0.5;
+const HEDEFLER = [
+  { ad: 'Acil Fon', hedef: 120000, biriken: 90000 },
+  { ad: 'Yeni bisiklet', hedef: 40000, biriken: 40000 },
+  { ad: 'Yaz tatili', hedef: 60000, biriken: 18000 },
+  { ad: 'Kurs', hedef: 20000, biriken: 4000 },
+];
+
 const GELIRLER = {
+  2025: Array(12).fill(85000),
   2026: Array(12).fill(100000),
   2027: [110000, 30000, 110000, ...Array(9).fill(null)],
 };
@@ -122,6 +142,8 @@ export function mockOlustur() {
         kayitlar: kayitlar.filter((k) => tarihOku(k.tarih).yil === yil).map((k) => ({ ...k })),
         gelirler: [...(gelirler[yil] ?? Array(12).fill(null))],
         butceler: Object.entries(BUTCELER).map(([id, tutar]) => ({ kategori: kategori(id).sheet, tutar })),
+        hedefOrani: HEDEF_ORANI,
+        hedefler: HEDEFLER.map((h) => ({ ...h })),
       };
     },
 

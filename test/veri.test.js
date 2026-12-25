@@ -28,10 +28,10 @@ test('Aralık 2026 taslaktaki rakamları verir', async () => {
     41000, 41500, 54000, 61000, 61500, 62000, 63800, 65500, 67000, 68400, 69100, 70000]);
 });
 
-test('örnek veri: iki yıl, yılı aşan taksit, boş gelirler', async () => {
+test('örnek veri: üç yıl, yılı aşan taksit, boş gelirler', async () => {
   const m = mockOlustur();
   const a = await m.yilVerisi(2026), b = await m.yilVerisi(2027);
-  assert.deepEqual(a.yillar, [2026, 2027]);
+  assert.deepEqual(a.yillar, [2025, 2026, 2027]);
   const kasko = [...a.kayitlar, ...b.kayitlar].filter((k) => k.aciklama === 'Kasko');
   assert.equal(kasko.length, 9);
   assert.equal(kasko[0].tarih, '2026-11-30');

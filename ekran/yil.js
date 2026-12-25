@@ -1,7 +1,6 @@
 import { ayKisa, ayYalin, para, sayi, t, yuzde } from '../i18n/index.js';
 import { veri } from '../data/index.js';
 import { izgaraAdimi } from '../lib/grafik.js';
-import { HEDEF_ORANI } from '../lib/ozet.js';
 import { bugun, tarihOku } from '../lib/tarih.js';
 import { sutun, yilOzeti } from '../lib/yil.js';
 import { gelirPaneliAc } from './gelir.js';
@@ -33,7 +32,7 @@ export function yilEkrani() {
     const o = yilOzeti({ ...v, yil, bugun: bugun() });
     const ayKarti = el('section', { class: 'kart', 'aria-live': 'polite' });
     const sutunlar = grafik(o.aylar, (yeni) => { ay = yeni; sec(); });
-    const sec = () => { sutunlar.sec(ay); ayKartiniDoldur(ayKarti, o.aylar[ay - 1], () => gelirPaneliAc({ yil, ay, kaydedince: ciz })); };
+    const sec = () => { sutunlar.sec(ay); ayKartiniDoldur(ayKarti, o.aylar[ay - 1], v.hedefOrani, () => gelirPaneliAc({ yil, ay, kaydedince: ciz })); };
     sec();
     govde.replaceChildren(...[ust(o), sutunlar.kok, ayKarti, ozetSatirlari(o)].filter(Boolean));
   }
@@ -106,7 +105,7 @@ function grafik(aylar, sec) {
   };
 }
 
-function ayKartiniDoldur(kart, a, gelirAc) {
+function ayKartiniDoldur(kart, a, hedefOrani, gelirAc) {
   const hucre = (ad, tutar, sinif = '') => el('div', {}, el('div', { class: 'kucuk-ad' }, ad), el('div', { class: `deger ${sinif}` }, para(tutar)));
   const ad = el('h2', {}, ayYalin(a.ay));
   if (a.gelir === null) {
@@ -119,7 +118,7 @@ function ayKartiniDoldur(kart, a, gelirAc) {
   }
   const durum = a.asan ? el('span', { class: 'durum uyari' }, t('yil.gelirAsildi'))
     : a.oran === null ? null
-      : el('span', { class: `durum ${a.oran >= HEDEF_ORANI ? 'iyi' : 'uyari'}` }, t(a.basladi ? 'yil.tasarruf' : 'yil.tasarrufPlan', { oran: yuzde(a.oran) }));
+      : el('span', { class: `durum ${a.oran >= hedefOrani ? 'iyi' : 'uyari'}` }, t(a.basladi ? 'yil.tasarruf' : 'yil.tasarrufPlan', { oran: yuzde(a.oran) }));
   kart.replaceChildren(
     el('div', { class: 'baslik-satir' }, ad, durum),
     el('div', { class: 'uc-hucre' },

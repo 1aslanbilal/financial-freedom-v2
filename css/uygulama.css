@@ -143,7 +143,7 @@ body.klavye { position: fixed; left: 0; right: 0; }
 .satir { display: flex; align-items: center; gap: 12px; min-height: 38px; font-size: 15px; }
 .satir .para { font-size: 15px; }
 
-/* Ortak: Yıllık özet, Kategoriler, Yaklaşan */
+/* Ortak: Yıllık özet, Kategoriler, Birikim */
 .dolgulu { padding: 10px 20px 16px; }
 .dolgulu .kart { margin: 0; }
 .genis { gap: 16px; }
@@ -204,9 +204,26 @@ body.klavye { position: fixed; left: 0; right: 0; }
 .kayit { display: flex; align-items: center; gap: 12px; height: 34px; font-size: 14px; }
 .kayit .para { font-size: 14px; }
 
-/* Yaklaşan */
+/* Birikim */
+.birikim { padding: 16px; }
+.birikim .buyuk { font-size: 23px; letter-spacing: -.4px; }
+.ilerle { position: relative; height: 44px; margin: 12px 0 8px; }
+.ilerle .yol, .ilerle .git { position: absolute; left: 0; top: 18px; height: 8px; border-radius: 4px; }
+.ilerle .yol { right: 0; background: var(--so); }
+.ilerle .git { background: var(--gf); }
+.rozet { position: absolute; top: 0; width: 48px; height: 44px; border-radius: 22px; background: var(--sf); border: 4px solid var(--gf);
+  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; transform: translateX(-50%); }
+.rozet.uzun { font-size: 12px; letter-spacing: -.3px; }
+.toplam-satiri { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--ln); }
+.bolum { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 6px; }
+.bolum b { font-size: 16px; }
+.odeme-yok { font-size: 15px; font-weight: 500; color: var(--mu); }
+.hedefler { padding: 4px 16px; }
+.hedef { padding: 10px 0 11px; }
+.hedef + .hedef { border-top: 1px solid var(--ln); }
+.hedef .soluk { font-weight: 400; }
 .odeme-sutunlari { flex: none; display: flex; gap: 6px; margin: 0 -20px; padding: 0 20px; overflow-x: auto; }
-.odeme-sutunlari button { flex: 1 0 36px; min-width: 0; height: 186px; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; }
+.odeme-sutunlari button { flex: 1 0 36px; min-width: 0; max-width: 72px; height: 128px; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; }
 .odeme-sutunlari .deger { margin-bottom: 6px; font-size: 12px; font-weight: 600; }
 .odeme-sutunlari .boy { border-radius: 9px 9px 3px 3px; }
 .odeme-sutunlari .ay { margin-top: 6px; font-size: 13px; font-weight: 500; }

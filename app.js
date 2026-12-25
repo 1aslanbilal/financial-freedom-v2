@@ -1,19 +1,19 @@
 import { t } from './i18n/index.js';
 import { el, ikon } from './ekran/ortak.js';
+import { birikimEkrani } from './ekran/birikim.js';
 import { ekleEkrani } from './ekran/ekle.js';
 import { buayEkrani } from './ekran/buay.js';
 import { kategorilerEkrani } from './ekran/kategoriler.js';
-import { yaklasanEkrani } from './ekran/yaklasan.js';
 import { yilEkrani } from './ekran/yil.js';
 
 const EKRANLAR = {
   ekle: ekleEkrani,
   buay: buayEkrani,
   kategoriler: kategorilerEkrani,
-  yaklasan: yaklasanEkrani,
+  birikim: birikimEkrani,
   yil: yilEkrani,
 };
-const SEKMELER = ['ekle', 'buay', 'kategoriler', 'yaklasan'];
+const SEKMELER = ['ekle', 'buay', 'kategoriler', 'birikim'];
 // Alt gezinmede yeri olmayan ekran Bu ay'dan açılır.
 const UST_SEKME = { yil: 'buay' };
 

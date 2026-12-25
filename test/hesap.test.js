@@ -53,7 +53,7 @@ test('tuş takımı', () => {
 });
 
 const k = (tarih, tutar, aciklama = '') => ({ tarih, tutar, aciklama });
-const temel = { butceler: [{ tutar: 100 }], gelir: 1000, yil: 2026, ay: 12, bugun: '2026-12-10' };
+const temel = { butceler: [{ tutar: 100 }], gelir: 1000, hedefOrani: 0.5, yil: 2026, ay: 12, bugun: '2026-12-10' };
 
 test('ay toplamı: ay sınırı, kuruş ve ileri tarihli ödeme', () => {
   const o = ayOzeti({ ...temel, kayitlar: [k('2026-11-30', 999), k('2026-12-01', 0.1), k('2026-12-05', 0.2), k('2026-12-31', 150), k('2027-12-01', 999)] });
@@ -63,6 +63,7 @@ test('ay toplamı: ay sınırı, kuruş ve ileri tarihli ödeme', () => {
   assert.equal(o.gecenGun, 10);
   assert.deepEqual(o.sonHareketler.map((x) => x.tutar), [0.2, 0.1]);
   assert.equal(o.birikim.tutar, 849.7);
+  assert.equal(o.birikim.hedef, 500);
 });
 
 test('bütçeye tam eşitlik aşım değildir', () => {

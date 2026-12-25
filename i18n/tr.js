@@ -14,7 +14,6 @@ export function iyelikEki(n) {
 const BIRLER_DE = ['', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'];
 const ONLAR_DE = ['', 'da', 'de', 'da', 'ta', 'de', 'ta', 'te', 'de', 'da'];
 export const bulunmaEki = (n) => BIRLER_DE[n % 10] || ONLAR_DE[Math.floor(n / 10) % 10] || 'de';
-const AY_DE = ['ta', 'ta', 'ta', 'da', 'ta', 'da', 'da', 'ta', 'de', 'de', 'da', 'ta'];
 
 export const YEREL = 'tr-TR';
 
@@ -29,7 +28,7 @@ export default {
   'gezinme.ekle': 'Ekle',
   'gezinme.buay': 'Bu ay',
   'gezinme.kategoriler': 'Kategoriler',
-  'gezinme.yaklasan': 'Yaklaşan',
+  'gezinme.birikim': 'Birikim',
 
   'secici.yil': 'Yıl seç',
   'secici.ay': 'Ay seç',
@@ -86,12 +85,14 @@ export default {
   'kategoriler.bos': 'Bu ayda harcama yok',
 
   'yaklasan.baslik': 'Yaklaşan ödemeler',
-  'yaklasan.son': ({ ay, yil, no, yilli }) => `Son ödeme ${ay}’${yilli ? bulunmaEki(yil) : AY_DE[no - 1]}`,
   'yaklasan.bin': '{n}B',
   'yaklasan.ay': '{ay} ödemeleri',
   'yaklasan.taksit': '{gun}, taksit {no}/{adet}',
   'yaklasan.ayBos': 'Bu ayda ödeme yok',
-  'yaklasan.yok': 'Yaklaşan ödeme yok',
+  'yaklasan.yok': 'Yaklaşan ödemen yok',
+
+  'hedefler.baslik': 'Hedeflerin',
+  'hedefler.bolu': '/ {n}',
 
   'ekle.baslik': 'Harcama ekle',
   'ekle.tarih': 'Tarih',
@@ -132,6 +133,13 @@ export default {
   'birikim.gecmis': 'Biriken',
   'birikim.gelecek': 'Planlanana göre kalan',
   'birikim.hedef': 'Hedefin',
+  'birikim.yil': '{yil} birikimin',
+  'birikim.hedefeKaldi': 'Hedefine {tutar} kaldı',
+  'birikim.hedefiGecti': 'Hedefini {tutar} geçtin',
+  'birikim.hedefTam': 'Hedefine ulaştın',
+  'birikim.geliriAsti': 'Harcaman gelirini aştı',
+  'birikim.toplam': ({ yil, tutar }) => `${yil}’${bulunmaEki(yil)}n beri toplam ${tutar}`,
+  'birikim.toplamAsti': ({ yil, tutar }) => `${yil}’${bulunmaEki(yil)}n beri geliri aşan ${tutar}`,
   'birikim.oran': ({ yuzde, oran, hedef }) => `Gelirin ${oran}’${iyelikEki(yuzde)}, hedef ${hedef}`,
   'birikim.oranEksi': 'Harcama geliri aştı, hedef {hedef}',
   'birikim.cubuk': 'Birikim hedefinin tamamlanan bölümü: {oran}',

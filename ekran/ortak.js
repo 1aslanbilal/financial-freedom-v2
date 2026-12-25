@@ -28,7 +28,7 @@ const IKONLAR = {
   ekle: ['M12 5v14M5 12h14'],
   buay: ['M3 18l6-6 4 3 8-10'],
   kategoriler: ['M4 6h16M4 12h11M4 18h6'],
-  yaklasan: ['M7 5h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM4 10h16M9 3v4M15 3v4'],
+  birikim: ['M5 9v7a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-5a3 3 0 0 0-3-3H6a2 2 0 0 1 0-4h10M16 13.5h.01'],
   geri: ['M15 5l-7 7 7 7'],
   ileri: ['M9 5l7 7-7 7'],
   asagi: ['M6 9l6 6 6-6'],
