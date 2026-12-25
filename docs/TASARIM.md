@@ -19,6 +19,8 @@ Yazı tipi Onest, rakamlar `tabular-nums`. Dokunma alanı en az 44 px. Üst ve a
 - **Bu ay**: toplam ve bütçe farkı, Gelir ve Yıllık özet düğmeleri, biriken harcama grafiği (bütçe aşımı turuncu, ileri tarihli ödemeler noktalı), birikim / hedef, son hareketler, ayı büyüten üç harcama.
 - **Gelir**: alttan panel. "Sadece bu ay" veya "Bundan sonra hep" (yıl sonuna kadar).
 - **Yıllık özet**: her ay tek sütun, altta harcama üstte birikim. Aya dokununca gelir, harcama, birikim ve oran. Çizgi grafik istenmiyor.
+- **Yıl seçici** (Yıllık özet ve Kategoriler): taslaklarda yok. Başlığın yanında, tek yıl varsa gizli. Kodlamadan önce ekran görüntüsüyle onay al.
+- **Geliri girilmemiş ay**: birikim ve oran yerine "Gelir girilmedi" ve Gelir düğmesi. Eksi birikim gösterme.
 - **Kategoriler**: aşanlar üstte. Dokununca 12 aylık grafik ve kayıtlar yerinde açılır.
 - **Yaklaşan**: ay ay ödenecek toplam, seçili ayın taksitleri.
 - **Ayarlar**: Otomatik / Açık / Koyu görünüm, aylık gelir.

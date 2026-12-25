@@ -6,12 +6,13 @@ Her görev ayrı bir dalda yapılır, onaydan sonra `main`'e alınır.
 - PWA iskeleti: `index.html`, `manifest.webmanifest`, service worker, ikon, alt gezinme.
 - Tema: Otomatik / Açık / Koyu.
 - Metinler `i18n/tr.js` içinde, kategori eşlemesi tek dosyada (CLAUDE.md, Dil).
-- `data/` katmanı: `mock` ve `api` sağlayıcıları aynı arayüzü kullanır.
+- `data/` katmanı: `mock` ve `api` sağlayıcıları aynı arayüzü kullanır: `yilVerisi(yil)` (kayıtlar, gelirler, bütçeler, yıllar) ve `kaydet(kayit)`. Bu görevde `api` boş kalır.
+- Örnek veri 2026 ve 2027'yi içerir: yılı aşan bir taksit ve 2027'de geliri girilmemiş aylar olsun.
 - **Ekle** ve **Bu ay** ekranları.
 - Bitti sayılması için: testler geçer, 390x844 açık/koyu ekran görüntüleri taslakla uyumlu, canlı Sheet'e hiç istek gitmez.
 
 ## 2. Diğer ekranlar
-Yıllık özet, Kategoriler, Yaklaşan, Ayarlar (mock veriyle). Yıllık özet ve Kategoriler'de yıl seçici; örnek veri iki yıl içerir.
+Yıllık özet, Kategoriler, Yaklaşan, Ayarlar (mock veriyle). Yıllık özet ve Kategoriler'de yıl seçici.
 
 ## 3. Apps Script okuma uç noktası
 `action: "veri"`, `yil` parametresiyle: o yılın kayıtları, gelirleri, bütçeler ve kayıt bulunan yılların listesi. Kayıtlar `📝 Harcama Kayıt`tan, gelirler `💵 Gelirler`den okunur. Eylem gelmezse bugünkü kayıt davranışı aynen sürer. Mevcut kodu kullanıcıdan iste.

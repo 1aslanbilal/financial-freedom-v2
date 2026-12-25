@@ -27,10 +27,18 @@ Tek kullanıcılı kişisel harcama uygulaması. iPhone ana ekranına ve Mac Doc
 - Bütçeler yıla göre ayrılmaz; tek liste bütün yıllar için geçerlidir.
 - Apps Script, kayıt sekmesini adında "Harcama" geçen ilk sekme olarak bulur. Bu kelimeyi taşıyan başka sekme açma.
 
+## Kayıt isteği (canlı Apps Script bunu bekler)
+`{ key, rid, tarih, aciklama, kategori, tutar, odeme, not, taksit }`
+- `tarih` metin, `GG.AA.YYYY`. Başka biçimde taksit ayları yanlış hesaplanır. Uygulama içinde tarih `YYYY-AA-GG` tutulabilir, çevrim yalnızca `api` sağlayıcısında yapılır.
+- `tutar` toplam tutardır, sayı. Taksiti sunucu böler: kuruşlar aşağı yuvarlanır, fark son taksite eklenir, ay sonu taşarsa o ayın son günü kullanılır. Ekrandaki önizleme ve `mock` aynı hesabı yapar.
+- `taksit` yalnızca Kredi Kartı'nda 2–36 arası geçerlidir.
+- `rid` her kayıt için benzersizdir ve yeniden denemede değişmez.
+- Yanıt `{ success, mesaj, adet, tekrar }` veya `{ success: false, hata }`. HTTP kodu hatada da 200 olur, `success` alanına bak.
+
 ## Dil
 Uygulama şimdilik yalnızca Türkçe, ama ikinci dil sonradan ekranlara dokunmadan eklenebilmeli.
 - Ekranda görünen bütün metinler `i18n/tr.js` içinde anahtarla durur. Ekran koduna doğrudan metin yazma.
-- Sheet'e her dilde aynı veri gider: kategori ve ödeme yöntemi Sheet'teki Türkçe adıyla, tutar sayı olarak, tarih `YYYY-AA-GG` olarak. Çevrilen yalnızca ekrandaki etikettir.
+- Sheet'e her dilde aynı veri gider: kategori ve ödeme yöntemi Sheet'teki Türkçe adıyla, tutar sayı olarak, tarih `GG.AA.YYYY` olarak. Çevrilen yalnızca ekrandaki etikettir.
 - Kategorilerin kod içinde sabit bir kimliği vardır (örnek: `market`). Kimlik, Sheet adı ve etiket tek dosyada eşlenir. Eşlemede olmayan kategori Sheet'teki adıyla gösterilir.
 - Taksit notu `Taksit k/n · #KOD` biçimi çevrilmez.
 - Tarih ve tutar gösterimi `Intl` ile, seçili dile göre. Para birimi ₺ kalır.
