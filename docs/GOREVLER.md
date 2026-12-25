@@ -14,22 +14,34 @@ Her görev ayrı bir dalda yapılır, onaydan sonra `main`'e alınır.
 ## 2. Diğer ekranlar
 Yıllık özet, Kategoriler, Yaklaşan, Ayarlar (mock veriyle). Yıllık özet ve Kategoriler'de yıl seçici.
 
-## 3. Apps Script okuma uç noktası
-`action: "veri"`, `yil` parametresiyle: o yılın kayıtları, gelirleri, bütçeler ve kayıt bulunan yılların listesi. Kayıtlar `📝 Harcama Kayıt`tan, gelirler `💵 Gelirler`den okunur. Eylem gelmezse bugünkü kayıt davranışı aynen sürer. Mevcut kodu kullanıcıdan iste.
+## 2b. Birikim ekranı (mock veriyle)
+"Yaklaşan" ekranı "Birikim" ekranına dönüşür (`docs/TASARIM.md`). `yilVerisi` yanıtına `hedefler: [{ ad, hedef, biriken }]` ve `hedefOrani` eklenir; `HEDEF_ORANI` sabiti kalkar. Örnek veriye geliri girilmiş bir 2025 yılı eklenir.
 
-Yanıt şunları da döndürür:
-- Kategori listesi: `📝 Harcama Kayıt` D sütunundaki açılır liste.
-- Birikim hedefi oranı: `📅 Aylık Bütçe` C8.
+## 3. Apps Script okuma uç noktası
+Kod bu repoda tutulmaz (Sheet kimliği içerir), kullanıcı yayınlar. Sözleşme aşağıdadır.
+
+`POST { key, action: "veri" }` bütün yılları tek seferde döndürür:
+- `success`
+- `kayitlar`: `[tarih "YYYY-AA-GG", açıklama, kategori, tutar, ödeme, not]` dizileri
+- `atlanan`: tarihi veya tutarı okunamayan Sheet satırlarının numaraları
+- `kategoriler`: Harcama Kayıt'taki açılır liste
+- `gelirler`: `{ "2026": [12 öğe], ... }`, girilmemiş ay `null`
+- `butceler`: `[{ kategori, tutar }]`
+- `hedefOrani`: örneğin `0.5`
+- `hedefler`: `[{ ad, hedef, biriken }]`
+
+`POST { key, action: "gelir", yil, ay, tutar, sonrakiler }`: `tutar` sayı ya da `null` (hücreyi boşaltır). Yanıt `{ success, adet }`.
+
+`action` yoksa istek harcama kaydıdır (CLAUDE.md, Kayıt isteği). İşlenen `rid` sunucuda 60 gün hatırlanır. Hatalı anahtarda yanıt `{ success: false, hata: "Yetkisiz istek" }`.
 
 ## 4. Gerçek veri ve çevrimdışı kayıt
-Anahtar ekranı, API bağlantısı, IndexedDB kuyruğu. Tekrar kontrolü bugün 6 saatlik önbellekte; işlenen `rid` değerlerini kalıcı sakla ki geç giden kayıt iki kez yazılmasın.
-
+Anahtar ekranı, `api` sağlayıcısı, IndexedDB kuyruğu.
+- Son başarılı "veri" yanıtı cihazda saklanır: uygulama hemen onunla açılır, arkadan yenilenir. Ne zaman güncellendiği görünür.
+- `atlanan` doluysa kullanıcıya hangi Sheet satırlarının okunamadığı söylenir.
 - Kategori seçimi Sheet'ten gelen listeyle kurulur; `lib/eslesme.js` yalnızca ikon ve etiket verir.
-- `lib/ozet.js` içindeki `HEDEF_ORANI` sabiti yerine Sheet'teki oran kullanılır.
 
 ## 5. Gelir düzenleme
-`💵 Gelirler` sekmesinde ilgili yıl ve ayın hücresine yazar. Dashboard ve Aylık Bütçe kendiliğinden güncellenir.
-
+Gelir paneli `action: "gelir"` ile gerçek Sheet'e yazar.
 - Girilmiş gelir silinebilir: hücre boşalır (0 yazılmaz) ve ay "Gelir girilmedi" durumuna döner.
 
 ## Sonra

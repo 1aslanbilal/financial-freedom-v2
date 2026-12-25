@@ -22,7 +22,10 @@ Yazı tipi Onest, rakamlar `tabular-nums`. Dokunma alanı en az 44 px. Üst ve a
 - **Yıl seçici** (Yıllık özet ve Kategoriler): taslaklarda yok. Sağ üstte "2026 ⌄" düğmesi, alttan panel açar; Kategoriler'de ay düğmesinin solunda. Tek yıl varsa gizli.
 - **Geliri girilmemiş ay**: birikim ve oran yerine "Gelir girilmedi" ve Gelir düğmesi. Eksi birikim gösterme.
 - **Kategoriler**: aşanlar üstte. Dokununca 12 aylık grafik ve kayıtlar yerinde açılır.
-- **Yaklaşan**: bugünden sonraki tarihli bütün kayıtlar, ay ay toplam ve seçili ayın ödemeleri. Taksitlerde "taksit 3/9", tek ödemelerde yalnızca tarih.
+- **Birikim** (alt menüde "Yaklaşan"ın yerini alır; taslak `docs/tasarim/Birikim.html` ve `Birikim.png`). Üç bölüm:
+  1. Birikim kartı: solda seçili yılın birikimi, sağda hedefi, arada yüzde rozetli yeşil çubuk, altında "Hedefine … kaldı". Hesap Yıllık özetle aynıdır: yalnızca başlamış ve geliri girilmiş aylar. Hedef = o ayların geliri × birikim hedefi oranı. Hedef geçilirse çubuk dolu kalır, rozet gerçek yüzdeyi (%105), alt satır "Hedefini … geçtin" yazar. Harcama geliri aşarsa çubuk boş, "Aşan …" turuncu. Hiç gelir yoksa "Gelir girilmedi" ve Gelir düğmesi. En alt satır bütün yılların toplamı ("2026'dan beri toplam …"), yalnızca birden çok yıl varsa. Yıl seçici yalnızca başlamış yılları listeler.
+  2. Yaklaşan ödemeler: yıl seçiminden bağımsız, bugünden sonraki tarihli bütün kayıtlar, ay ay toplam ve seçili ayın ödemeleri. Taksitlerde "taksit 3/9", tek ödemelerde yalnızca tarih. Ödeme yoksa tek satır: "Yaklaşan ödemen yok".
+  3. Hedeflerin: ad, biriken / hedef, çubuk. Salt okunur. Hedef yoksa bölüm gizli.
 - **Ayarlar**: Otomatik / Açık / Koyu görünüm, aylık gelir.
 
 ## Logo
