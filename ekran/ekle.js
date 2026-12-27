@@ -47,7 +47,7 @@ export function ekleEkrani() {
   el('span', { class: 'daire' }, ikon(id)), t(id === 'tumu' ? 'ekle.tumu' : `kisayol.${id}`)));
 
   const aciklama = el('input', { type: 'text', class: 'aciklama', 'aria-label': t('ekle.aciklama'),
-    placeholder: t('ekle.aciklamaOrnek'), maxlength: 120, autocomplete: 'off', enterkeyhint: 'done',
+    maxlength: 120, autocomplete: 'off', enterkeyhint: 'done',
     oninput: () => degistir({ aciklama: aciklama.value }),
     onkeydown: (e) => { if (e.key === 'Enter') aciklama.blur(); } });
   aciklama.value = s.aciklama;
@@ -133,6 +133,9 @@ export function ekleEkrani() {
     tutar.classList.toggle('bos', !Number(s.tutar));
     sigdir(ipucu, ipucuMetni());
     ipucu.classList.toggle('uyari', s.durum === 'hata' || (s.durum !== 'kaydedildi' && !kategoriVar()));
+    // Eşlemede olmayan kategori için örnek yok, yalnızca "Açıklama" yazar.
+    const id = kategoriBul(seciliKategori())?.id;
+    aciklama.placeholder = id ? t('ekle.aciklamaOrnek', { ornek: t(`ornekAciklama.${id}`) }) : t('ekle.aciklama');
     if (aciklama.value !== s.aciklama) aciklama.value = s.aciklama;
     KISAYOLLAR.forEach((id, i) => {
       const k = kisayolAdi(id);

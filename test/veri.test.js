@@ -83,6 +83,7 @@ test('biçimler', () => {
 
 test('kullanılan bütün metin anahtarları tr.js içinde', () => {
   for (const x of [...KATEGORILER, ...ODEMELER]) assert.ok(metinler[x.etiket], x.etiket);
+  for (const k of KATEGORILER) assert.ok(metinler[`ornekAciklama.${k.id}`], k.id);
   for (const id of KISAYOLLAR) assert.ok(metinler[`kisayol.${id}`]);
   for (const d of ['app.js', 'i18n/index.js', ...readdirSync(new URL('ekran/', kok)).map((f) => `ekran/${f}`)]) {
     for (const [, a] of oku(d).matchAll(/\bt\('([\w.]+)'/g)) assert.ok(metinler[a], `${d}: ${a}`);
