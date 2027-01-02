@@ -1,3 +1,5 @@
+import { hedefCikar } from '../lib/alim.js';
+import { butceDegistir, varlikEkle } from '../lib/degisiklik.js';
 import { taksitBol, taksitNotu } from '../lib/taksit.js';
 import { tarihOku } from '../lib/tarih.js';
 import { hataMetni, yanitTuru } from '../lib/yanit.js';
@@ -41,6 +43,11 @@ function veriyiCevir(y, alinma) {
     butceler: y.butceler ?? [],
     hedefOrani: y.hedefOrani || 0,
     hedefler: y.hedefler ?? [],
+    // Eski Apps Script sürümü bu alanı göndermez; o zaman düzenleme düğmeleri gizlenir.
+    varliklar: Array.isArray(y.varliklar) ? y.varliklar
+      .filter((v) => /^\d{4}-\d\d-\d\d$/.test(v?.[0]) && v.slice(1, 5).every((n) => Number.isFinite(n ?? 0)))
+      .map(([tarih, fon, hisse, nakit, alim]) => ({ tarih, fon: fon ?? 0, hisse: hisse ?? 0, nakit: nakit ?? 0, alim: alim ?? 0 }))
+      .sort((a, b) => a.tarih.localeCompare(b.tarih)) : null,
   };
 }
 
@@ -218,6 +225,31 @@ export function apiOlustur({
     return sonuc;
   }
 
+  /** Kuyruğa girmez: bağlantı yoksa kaydedilmez. isle, cihazdaki veriyi aynı şekilde değiştirir. */
+  function dogrudanYaz(govde, isle) {
+    if (!cevrimici()) return Promise.resolve({ success: false, neden: 'baglanti' });
+    return kilit(async () => {
+      const key = anahtar;
+      let yanit;
+      try { yanit = await gonder(govde); } catch { return { success: false, neden: 'baglanti' }; }
+      const t = yanitTuru(yanit);
+      if (t === 'yetkisiz') {
+        await yetkisiz(key);
+        bildir();
+        return { success: false, neden: 'yanlis' };
+      }
+      if (t !== 'tamam') return { success: false, neden: 'sunucu', hata: hataMetni(yanit, key) };
+      const v = await depo.oku('veri');
+      if (v) {
+        isle(v);
+        await depo.yaz('veri', v);
+        son = v;
+      }
+      bildir();
+      return { success: true, adet: yanit.adet };
+    });
+  }
+
   return {
     ornek: false,
     dinle(d) { dinleyenler.add(d); return () => dinleyenler.delete(d); },
@@ -273,6 +305,7 @@ export function apiOlustur({
         kayitlar: kayitlar.filter((k) => tarihOku(k.tarih).yil === yil),
         gelirler: [...(son.gelirler[yil] ?? AYLAR_BOS())],
         butceler: son.butceler, hedefOrani: son.hedefOrani, hedefler: son.hedefler,
+        varliklar: son.varliklar ?? [], duzenlenir: Array.isArray(son.varliklar),
       };
     },
 
@@ -298,31 +331,24 @@ export function apiOlustur({
     },
     kayitSil: (rid) => degistir(rid, (x) => (silinir(x) ? null : undefined)),
 
-    /** Kuyruğa girmez: bağlantı yoksa kaydedilmez. tutar null ise hücre boşalır. */
-    gelirKaydet: ({ yil, ay, tutar, sonrakiler }) => {
-      if (!cevrimici()) return Promise.resolve({ success: false, neden: 'baglanti' });
-      return kilit(async () => {
-        const key = anahtar;
-        let yanit;
-        try { yanit = await gonder({ action: 'gelir', yil, ay, tutar, sonrakiler }); } catch { return { success: false, neden: 'baglanti' }; }
-        const t = yanitTuru(yanit);
-        if (t === 'yetkisiz') {
-          await yetkisiz(key);
-          bildir();
-          return { success: false, neden: 'yanlis' };
-        }
-        if (t !== 'tamam') return { success: false, neden: 'sunucu', hata: hataMetni(yanit, key) };
-        const v = await depo.oku('veri');
-        if (v) {
-          const g = v.gelirler[yil] ??= AYLAR_BOS();
-          for (let a = ay; a <= (sonrakiler ? 12 : ay); a++) g[a - 1] = tutar;
-          await depo.yaz('veri', v);
-          son = v;
-        }
-        bildir();
-        return { success: true, adet: yanit.adet };
-      });
-    },
+    /** tutar null ise hücre boşalır. */
+    gelirKaydet: ({ yil, ay, tutar, sonrakiler }) => dogrudanYaz({ action: 'gelir', yil, ay, tutar, sonrakiler }, (v) => {
+      const g = v.gelirler[yil] ??= AYLAR_BOS();
+      for (let a = ay; a <= (sonrakiler ? 12 : ay); a++) g[a - 1] = tutar;
+    }),
+    butceKaydet: ({ kategori, tutar }) => dogrudanYaz({ action: 'butce', kategori, tutar }, (v) => {
+      v.butceler = butceDegistir(v.butceler, kategori, tutar);
+    }),
+    varlikKaydet: ({ tarih, fon, hisse, nakit }) => dogrudanYaz({ action: 'varlik', tarih: sheetTarihi(tarih), fon, hisse, nakit }, (v) => {
+      v.varliklar = varlikEkle(v.varliklar, { tarih, fon, hisse, nakit });
+    }),
+    alimKaydet: ({ ad, tarih, fon, hisse, nakit, alim }) => dogrudanYaz({ action: 'alim', ad, tarih: sheetTarihi(tarih), fon, hisse, nakit, alim }, (v) => {
+      v.varliklar = varlikEkle(v.varliklar, { tarih, fon, hisse, nakit, alim });
+      v.hedefler = hedefCikar(v.hedefler, ad);
+    }),
+    hedefKaydet: ({ hedefler, hedefOrani }) => dogrudanYaz({ action: 'hedef', hedefler, hedefOrani }, (v) => {
+      Object.assign(v, { hedefler: hedefler.map((h) => ({ ...h, biriken: 0 })), hedefOrani });
+    }),
 
     /** Anahtarı, kayıtlı veriyi ve kuyruğu bu cihazdan siler. Sheet'e dokunmaz. */
     async cikis() {

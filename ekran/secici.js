@@ -22,14 +22,14 @@ function acilir({ ad, sutun, sec }) {
 }
 
 /** Kayıt bulunan yıllar ve içinde bulunulan yıl, yeniden eskiye. Tek yıl varsa gizlenir. */
-export function yilSecici(sec, { yalnizBaslamis = false } = {}) {
+export function yilSecici(sec) {
   const d = acilir({ ad: t('secici.yil'), sutun: '', sec });
   d.kok.hidden = true;
   return {
     kok: d.kok,
     guncelle(yillar, yil) {
       const buYil = tarihOku(bugun()).yil;
-      const hepsi = [...new Set([...yillar, buYil])].filter((y) => !yalnizBaslamis || y <= buYil).sort((a, b) => b - a);
+      const hepsi = [...new Set([...yillar, buYil])].sort((a, b) => b - a);
       d.guncelle(hepsi.map((y) => ({ deger: y, etiket: String(y) })), yil);
       d.kok.hidden = hepsi.length < 2;
     },

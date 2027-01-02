@@ -3,9 +3,8 @@ import { veri } from '../data/index.js';
 import { gelirDegisimi, gelirTusla } from '../lib/gelir.js';
 import { ayOzeti } from '../lib/ozet.js';
 import { bugun } from '../lib/tarih.js';
-import { el, ikon, onayliDugme, panelAc, secenekler, sigdir } from './ortak.js';
+import { el, onayliDugme, panelAc, secenekler, sigdir, tuslariDinle, tusTakimi } from './ortak.js';
 
-const TUSLAR = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'sil'];
 const EN_COK_AY_ADI = 3;
 
 /** Seçili ayın gelir paneli. Kaydedilince kaydedince() çağrılır. */
@@ -84,14 +83,9 @@ export async function gelirPaneliAc({ yil, ay, kaydedince }) {
     el('div', { class: 'tutar-alani' }, tutar, sonuc),
     kapsam.kok,
     el('div', { class: 'gelir-not', role: 'status' }, degisecek, farkli),
-    el('div', { class: 'tuslar', role: 'group', 'aria-label': t('ekle.tuslar') }, ...TUSLAR.map((k) =>
-      el('button', { type: 'button', 'aria-label': k === 'sil' ? t('ekle.sil') : null, onclick: () => bas(k) }, k === 'sil' ? ikon('sil', 26) : k))),
+    tusTakimi(bas),
     kaydetDugmesi,
     girilmis ? onayliDugme(t('gelir.sil'), t('gelir.silOnay', { ay: ayYalin(ay) }), sil) : null);
   p.classList.add('gelir-panel');
-  p.addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const k = e.key === 'Backspace' ? 'sil' : e.key;
-    if (/^[0-9]$/.test(k) || k === 'sil') { e.preventDefault(); bas(k); }
-  });
+  tuslariDinle(p, bas);
 }

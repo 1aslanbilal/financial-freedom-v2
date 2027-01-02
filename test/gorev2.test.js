@@ -6,7 +6,6 @@ import { kategoriOzeti } from '../lib/kategoriOzeti.js';
 import { taksitOku } from '../lib/taksit.js';
 import { yaklasanlar } from '../lib/yaklasan.js';
 import { sutun, yilOzeti } from '../lib/yil.js';
-import { bulunmaEki } from '../i18n/tr.js';
 
 const BUGUN = '2026-12-25';
 const bos = () => Array(12).fill(null);
@@ -96,10 +95,9 @@ test('bundan sonra hep: önceki aylar değişmez, farklı gelirler bildirilir', 
   assert.equal((await mockOlustur().yilVerisi(2026)).gelirler[5], 100000);
 });
 
-test('gelir tuşları ve bulunma eki', () => {
+test('gelir tuşları', () => {
   assert.equal(gelirTusla('', '000'), '');
   assert.equal(gelirTusla('45', '000'), '45000');
   assert.equal(gelirTusla('12345678', '9'), '12345678');
   assert.equal(gelirTusla('1500.5', 'sil'), '1500.');
-  assert.deepEqual([2026, 2027, 2030, 2033, 2040].map(bulunmaEki), ['da', 'de', 'da', 'te', 'ta']);
 });

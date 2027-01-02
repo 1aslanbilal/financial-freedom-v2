@@ -1,5 +1,5 @@
 // Önce ağ, olmazsa önbellek: yeni sürüm hemen gelir, çevrimdışıyken uygulama yine açılır.
-const ONBELLEK = 'harcama-v2-kabuk-2';
+const ONBELLEK = 'harcama-v2-kabuk-3';
 const BEKLEME_MS = 3000;
 const DOSYALAR = [
   './', 'manifest.webmanifest', 'tema.js', 'app.js', 'css/uygulama.css',
@@ -7,9 +7,9 @@ const DOSYALAR = [
   'icons/ikon-180.png', 'icons/ikon-192.png', 'icons/ikon-512.png', 'icons/ikon-maske-512.png',
   'i18n/index.js', 'i18n/tr.js',
   'data/index.js', 'data/adres.js', 'data/depo.js', 'data/mock.js', 'data/api.js',
-  'lib/anahtar.js', 'lib/yanit.js', 'lib/birikim.js', 'lib/eslesme.js', 'lib/gelir.js', 'lib/grafik.js', 'lib/kategoriOzeti.js', 'lib/ozet.js', 'lib/taksit.js', 'lib/tarih.js', 'lib/tutar.js', 'lib/yaklasan.js', 'lib/yil.js',
+  'lib/acil.js', 'lib/alim.js', 'lib/anahtar.js', 'lib/yanit.js', 'lib/butce.js', 'lib/degisiklik.js', 'lib/eslesme.js', 'lib/gelir.js', 'lib/grafik.js', 'lib/hedef.js', 'lib/kategoriOzeti.js', 'lib/odemeOzeti.js', 'lib/ozet.js', 'lib/portfoy.js', 'lib/taksit.js', 'lib/tarih.js', 'lib/tutar.js', 'lib/yaklasan.js', 'lib/yil.js',
   'ekran/ortak.js', 'ekran/anahtar.js', 'ekran/bekleyen.js', 'ekran/klavye.js', 'ekran/ekle.js', 'ekran/buay.js', 'ekran/ayarlar.js',
-  'ekran/gelir.js', 'ekran/secici.js', 'ekran/kategoriler.js', 'ekran/birikim.js', 'ekran/yil.js',
+  'ekran/gelir.js', 'ekran/secici.js', 'ekran/kategoriler.js', 'ekran/alim.js', 'ekran/birikim.js', 'ekran/butce.js', 'ekran/cizim.js', 'ekran/deneme.js', 'ekran/hedefler.js', 'ekran/varlik.js', 'ekran/yil.js',
 ];
 
 self.addEventListener('install', (e) => {

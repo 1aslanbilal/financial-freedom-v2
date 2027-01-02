@@ -1,14 +1,18 @@
 import { t } from '../i18n/index.js';
 import { api } from '../data/index.js';
 import { anahtarOku } from '../lib/anahtar.js';
+import { manzara } from './cizim.js';
 import { el, ikon } from './ortak.js';
 
 /** Anahtar yokken açılan ekran. girildi(): anahtar doğrulandı, ornek(): örnek veriyle bak. */
 export function anahtarEkrani({ girildi, ornek }) {
   let mesgul = false;
   const { gecersiz, bekleyen } = api.durum();
-  const alan = el('input', { type: 'password', class: 'anahtar-alani', 'aria-label': t('anahtar.alan'), placeholder: t('anahtar.alan'),
+  const alan = el('input', { type: 'password', class: 'anahtar-alani', 'aria-label': t('anahtar.alan'), placeholder: t('anahtar.baslik'),
     autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go', oninput: () => guncelle('') });
+  const aciklama = el('p', { class: 'soluk', id: 'anahtar-aciklama', hidden: true }, t('anahtar.aciklama'));
+  const soru = el('button', { type: 'button', class: 'soru', 'aria-label': t('anahtar.yardim'), 'aria-expanded': 'false', 'aria-controls': 'anahtar-aciklama',
+    onclick: () => { aciklama.hidden = !aciklama.hidden; soru.setAttribute('aria-expanded', !aciklama.hidden); } }, ikon('soru', 22));
   const durum = el('div', { class: 'anahtar-durum', role: 'status' });
   const dugme = el('button', { type: 'submit', class: 'ana-dugme' });
 
@@ -40,12 +44,11 @@ export function anahtarEkrani({ girildi, ornek }) {
 
   return {
     kok: el('form', { class: 'ekran anahtar', onsubmit: dene },
-      el('div', { class: 'anahtar-ust' },
-        el('span', { class: 'daire' }, ikon('anahtar', 28)),
-        el('h1', {}, t('anahtar.baslik')),
-        el('p', { class: 'soluk' }, t('anahtar.aciklama')),
-        bekleyen.length ? el('p', { class: 'anahtar-not' }, t('anahtar.bekleyen', { adet: bekleyen.length })) : null),
-      alan, durum, dugme,
+      manzara(),
+      el('h1', {}, t('uygulama.ad')),
+      el('div', { class: 'anahtar-kutu' }, alan, soru), aciklama,
+      bekleyen.length ? el('p', { class: 'anahtar-not' }, t('anahtar.bekleyen', { adet: bekleyen.length })) : null,
+      durum, dugme,
       el('button', { type: 'button', class: 'yazi-dugme', onclick: ornek }, t('anahtar.ornek'))),
   };
 }

@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- Tasarım taslağı, içeriği onaylandı. Bütün rakamlar uydurmadır. Koyu görünüm: Hedefler.html#koyu -->
+<html lang="tr" data-tema="acik"><head><meta charset="utf-8"><title>Hedefler taslağı</title>
+<script>if (location.hash === '#koyu') document.documentElement.dataset.tema = 'koyu';</script>
+<link rel="stylesheet" href="../../css/uygulama.css"><style>
+body{max-width:none;height:auto;overflow:auto;flex-flow:row wrap;gap:28px;width:1282px;padding:28px;background:var(--so)}html{background:var(--so)}
+.tel{flex:none;position:relative;width:390px;height:844px;border-radius:36px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.tel .ekran{flex:1;min-height:0}.tel .bas{margin-top:18px}
+.ortu{position:absolute;inset:0;background:rgba(8,10,16,.55);display:flex;flex-direction:column}
+.varlik{padding:16px}.varlik .toplam{font-size:38px}.varlik .ust-satir{display:flex;justify-content:space-between;align-items:center}
+.parcalar{display:flex;gap:3px;height:10px;margin:14px 0 10px}.parcalar i{border-radius:3px}.fon{background:var(--gf)}.hisse{background:var(--gf);opacity:.45}
+.parcali{display:flex;justify-content:space-between;font-size:14px}.parcali span{display:flex;align-items:center;gap:6px}.parcali span i{width:12px;height:12px;border-radius:3px}
+.degisim{display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)}.degisim b{display:block;margin-top:2px;font-size:16px}
+.hedef .alt{display:flex;justify-content:space-between;font-size:13px;color:var(--mu)}.hedef .bitti{color:var(--gd);font-weight:600}
+.hedef .cubuk.ince{margin:8px 0 6px}
+.girdi{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 16px;margin-top:8px;border-radius:16px;background:var(--bg);font-size:16px;font-weight:600}
+.girdi.etkin{box-shadow:inset 0 0 0 2px var(--ink)}.girdi b{font-size:20px}
+.girdi .sira{display:flex;align-items:center;gap:12px}.girdi .sira i{font-style:normal;color:var(--mu);width:12px}.tutamac{width:20px;height:12px;border-top:2px solid var(--mu);border-bottom:2px solid var(--mu)}
+.girdi .sag{display:flex;align-items:center;gap:14px}.girdi .sag b{font-size:16px}
+.ozet{margin:16px 0;font-size:14px;line-height:20px;color:var(--mu)}.ozet b{color:var(--ink)}
+.ozgur{padding:16px}.ozgur .yil{font-size:30px;font-weight:700;margin:2px 0}.ozgur .satir2{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding-top:12px;margin-top:12px;border-top:1px solid var(--ln)}.ozgur .satir2 b{text-align:right}
+.adim{display:flex;align-items:center;gap:10px}.adim b{min-width:84px;text-align:center;font-size:17px}.adim .yuvarlak{font-size:22px;background:var(--sf)}
+.sonuc{margin:16px 0;padding:16px;border-radius:16px;background:var(--bg)}.sonuc .iki{display:flex;justify-content:space-between;align-items:flex-end}.sonuc .iki b{display:block;font-size:26px;margin-top:2px}
+.dokum div{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--ln);font-size:16px}.dokum div:last-child{border:0}
+</style></head><body>
+
+<div class="tel"><div class="ekran"><header class="bas"><h1>Birikim</h1></header><div class="govde dolgulu genis">
+<section class="kart varlik"><div class="ust-satir"><span class="soluk">Toplam birikimin</span><button class="hap dolu-hap">Güncelle</button></div>
+<div class="toplam">420.000 ₺</div>
+<div class="parcalar"><i class="fon" style="flex:300"></i><i class="hisse" style="flex:120"></i></div>
+<div class="parcali"><span><i class="fon"></i>Fon 300.000 ₺</span><span><i class="hisse"></i>Hisse 120.000 ₺</span></div>
+<div class="degisim"><div><span class="soluk">Aralıkta eklediğin</span><b>38.000 ₺</b></div><div style="text-align:right"><span class="soluk">Tahmini getiri</span><b class="iyi">+10.000 ₺</b></div></div></section>
+<div class="bolum" style="align-items:center;padding:0;margin-bottom:-6px"><h2>Hedeflerin</h2><button class="hap">Düzenle</button></div>
+<section class="kart hedefler">
+<div class="hedef"><div class="ad-tutar"><span>Acil fon</span><span>250.000 <span class="soluk">/ 250.000 ₺</span></span></div><div class="cubuk ince"><div class="dolu" style="width:100%"></div></div><div class="alt"><span class="bitti">Hazır</span><span>%100</span></div></div>
+<div class="hedef"><div class="ad-tutar"><span>Araba</span><span>170.000 <span class="soluk">/ 400.000 ₺</span></span></div><div class="cubuk ince"><div class="dolu" style="width:42.5%"></div></div><div class="alt"><span>Şimdi bu doluyor, tahmini Haziran 2027</span><span>%42</span></div></div>
+<div class="hedef"><div class="ad-tutar"><span>Ev</span><span>0 <span class="soluk">/ 2.000.000 ₺</span></span></div><div class="cubuk ince"></div><div class="alt"><span>Sırada, tahmini Ağustos 2031</span><span>%0</span></div></div>
+<div class="soluk toplam-satiri" style="margin:0;padding:10px 0 11px;font-size:13px">Tarihler ayda 40.000 ₺ birikime göre</div>
+</section>
+<section class="kart ozgur"><div class="ad-tutar"><span>Finansal özgürlük</span><span>%3,5</span></div><div class="yil">2042</div>
+<div class="cubuk ince" style="margin:8px 0"><div class="dolu" style="width:3.5%"></div></div><div class="soluk" style="font-size:13px">Hedef 12.000.000 ₺, yıllık giderinin 25 katı. Enflasyon üstü %5 getiriyle, hedef alışverişleri hariç.</div>
+<div class="satir2"><span class="soluk">Birikimin yettiği süre</span><b>10,5 ay</b></div>
+<div class="satir2" style="margin-top:0;border:0;padding-top:6px"><span class="soluk">30.000 ₺ ileri tarihli ödeme düşünce</span><b>9,8 ay</b></div>
+<button class="hap" style="width:100%;margin-top:14px;justify-content:center;text-align:center;background:var(--bg)">Ya şöyle olsaydı?</button></section>
+</div></div></div>
+
+<div class="tel"><div class="ekran"><header class="bas"><h1>Birikim</h1></header><div class="govde dolgulu genis" data-alt>
+<section class="kart varlik"><div class="ust-satir"><span class="soluk">Toplam birikimin</span><button class="hap dolu-hap">Güncelle</button></div>
+<div class="toplam">420.000 ₺</div>
+<div class="parcalar"><i class="fon" style="flex:300"></i><i class="hisse" style="flex:120"></i></div>
+<div class="parcali"><span><i class="fon"></i>Fon 300.000 ₺</span><span><i class="hisse"></i>Hisse 120.000 ₺</span></div>
+<div class="degisim"><div><span class="soluk">Aralıkta eklediğin</span><b>38.000 ₺</b></div><div style="text-align:right"><span class="soluk">Tahmini getiri</span><b class="iyi">+10.000 ₺</b></div></div></section>
+<div class="bolum" style="align-items:center;padding:0;margin-bottom:-6px"><h2>Hedeflerin</h2><button class="hap">Düzenle</button></div>
+<section class="kart hedefler">
+<div class="hedef"><div class="ad-tutar"><span>Acil fon</span><span>250.000 <span class="soluk">/ 250.000 ₺</span></span></div><div class="cubuk ince"><div class="dolu" style="width:100%"></div></div><div class="alt"><span class="bitti">Hazır</span><span>%100</span></div></div>
+<div class="hedef"><div class="ad-tutar"><span>Araba</span><span>170.000 <span class="soluk">/ 400.000 ₺</span></span></div><div class="cubuk ince"><div class="dolu" style="width:42.5%"></div></div><div class="alt"><span>Şimdi bu doluyor, tahmini Haziran 2027</span><span>%42</span></div></div>
+<div class="hedef"><div class="ad-tutar"><span>Ev</span><span>0 <span class="soluk">/ 2.000.000 ₺</span></span></div><div class="cubuk ince"></div><div class="alt"><span>Sırada, tahmini Ağustos 2031</span><span>%0</span></div></div>
+<div class="soluk toplam-satiri" style="margin:0;padding:10px 0 11px;font-size:13px">Tarihler ayda 40.000 ₺ birikime göre</div>
+</section>
+<section class="kart ozgur"><div class="ad-tutar"><span>Finansal özgürlük</span><span>%3,5</span></div><div class="yil">2042</div>
+<div class="cubuk ince" style="margin:8px 0"><div class="dolu" style="width:3.5%"></div></div><div class="soluk" style="font-size:13px">Hedef 12.000.000 ₺, yıllık giderinin 25 katı. Enflasyon üstü %5 getiriyle, hedef alışverişleri hariç.</div>
+<div class="satir2"><span class="soluk">Birikimin yettiği süre</span><b>10,5 ay</b></div>
+<div class="satir2" style="margin-top:0;border:0;padding-top:6px"><span class="soluk">30.000 ₺ ileri tarihli ödeme düşünce</span><b>9,8 ay</b></div>
+<button class="hap" style="width:100%;margin-top:14px;justify-content:center;text-align:center;background:var(--bg)">Ya şöyle olsaydı?</button></section>
+</div></div></div>
+
+<div class="tel"><div class="ortu"><div class="panel"><div class="panel-ic">
+<div class="panel-bas"><h2>Birikimini güncelle</h2><button class="yuvarlak">✕</button></div>
+<div class="soluk">Bugünkü değerleri yaz, hesaplarından bakabilirsin</div>
+<div style="height:12px"></div>
+<div class="girdi etkin"><span>Fon</span><b>300.000 ₺</b></div>
+<div class="girdi"><span>Hisse</span><b>120.000 ₺</b></div>
+<div class="girdi"><span>Nakit ve mevduat</span><b class="soluk" style="font-size:20px">0 ₺</b></div>
+<p class="ozet">Toplam <b>420.000 ₺</b>, geçen aydan <b>48.000 ₺</b> fazla.<br>Bunun 38.000 ₺’si yeni birikimin, 10.000 ₺’si getiri.</p>
+<button class="ana-dugme">Kaydet</button>
+</div></div></div></div>
+
+<div class="tel"><div class="ortu"><div class="panel"><div class="panel-ic">
+<div class="panel-bas"><h2>Aralık kapandı</h2><button class="yuvarlak">✕</button></div>
+<div class="soluk">Birikimin 372.000 ₺’den 420.000 ₺’ye çıktı</div>
+<div class="dokum" style="margin-top:8px"><div><span>Gelir</span><b>80.000 ₺</b></div><div><span>Gider</span><b>42.000 ₺</b></div><div><span>Yeni birikim</span><b>38.000 ₺</b></div><div><span>Tahmini getiri</span><b class="iyi">+10.000 ₺</b></div></div>
+<div class="sonuc"><div class="ad-tutar"><span>Araba</span><span>%31 → %42</span></div><div class="ad-tutar" style="margin-top:10px"><span>Finansal özgürlük</span><span>%3,1 → %3,5</span></div></div>
+<p class="ozet">Gelirinin <b>%48’ini</b> biriktirdin, hedefin %50.</p>
+<button class="ana-dugme">Tamam</button>
+</div></div></div></div>
+
+<div class="tel"><div class="ortu"><div class="panel"><div class="panel-ic">
+<div class="panel-bas"><h2>Ya şöyle olsaydı?</h2><button class="yuvarlak">✕</button></div>
+<div class="soluk">Yalnızca deneme, hiçbir şey kaydedilmez</div>
+<div style="height:12px"></div>
+<div class="girdi"><span>Aylık gider</span><span class="adim"><button class="yuvarlak">−</button><b>35.000 ₺</b><button class="yuvarlak">+</button></span></div>
+<div class="girdi"><span>Aylık birikim</span><span class="adim"><button class="yuvarlak">−</button><b>45.000 ₺</b><button class="yuvarlak">+</button></span></div>
+<div class="girdi"><span>Reel getiri</span><span class="adim"><button class="yuvarlak">−</button><b>%5</b><button class="yuvarlak">+</button></span></div>
+<div class="sonuc"><div class="iki"><div><span class="soluk">Şimdiki gidişle</span><b class="soluk">2042</b></div><div style="text-align:right"><span class="soluk">Böyle olursa</span><b>2040</b></div></div></div>
+<p class="ozet">Ayda 5.000 ₺ az harcarsan <b>2 yıl 7 ay</b> öne gelir.<br>Gereken birikim 10.500.000 ₺’ye iner.</p>
+<button class="yazi-dugme">Başa dön</button>
+</div></div></div></div>
+
+<div class="tel"><div class="ortu"><div class="panel"><div class="panel-ic">
+<div class="panel-bas"><h2>Hedefleri düzenle</h2><button class="yuvarlak">✕</button></div>
+<div class="soluk">Para bu sırayla dolar, sürükleyip değiştir</div>
+<div style="height:12px"></div>
+<div class="girdi"><span class="sira"><i>1</i>Acil fon</span><span class="sag"><b>250.000 ₺</b><span class="tutamac"></span></span></div>
+<div class="girdi"><span class="sira"><i>2</i>Araba</span><span class="sag"><b>400.000 ₺</b><span class="tutamac"></span></span></div>
+<div class="girdi"><span class="sira"><i>3</i>Ev</span><span class="sag"><b>2.000.000 ₺</b><span class="tutamac"></span></span></div>
+<button class="yazi-dugme" style="margin:8px 0">Hedef ekle</button>
+<div class="girdi" style="margin-top:0"><span>Aylık birikim hedefi</span><b style="font-size:16px">Gelirin %50’si</b></div>
+<p class="ozet">Bu sırayla Araba <b>Haziran 2027</b>, Ev <b>Ağustos 2031</b>.<br>Getiri ve fiyat artışı hesaba katılmaz.</p>
+<button class="ana-dugme">Kaydet</button>
+</div></div></div></div>
+<script>for (const g of document.querySelectorAll('[data-alt]')) g.scrollTop = g.scrollHeight;</script>
+</body></html>

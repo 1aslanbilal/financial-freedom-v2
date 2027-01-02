@@ -1,88 +1,100 @@
-import { ayAdi, ayKisa, gunYalin, para, sayiKisa, t, tutarYalin, yuzde } from '../i18n/index.js';
-import { veri } from '../data/index.js';
-import { birikimOzeti, hedefSatirlari } from '../lib/birikim.js';
-import { bugun, tarihOku } from '../lib/tarih.js';
+import { ayAdi, aydaAdi, ayKisa, gunYalin, isaretli, kisaAyYil, para, sayiKisa, t, yuzde } from '../i18n/index.js';
+import { acilDus } from '../lib/acil.js';
+import { hedefDagit, ozgurluk, sonGelir, yillikGider } from '../lib/hedef.js';
+import { portfoyOzeti, VARLIKLAR, varlikToplami } from '../lib/portfoy.js';
+import { bugun } from '../lib/tarih.js';
 import { yaklasanlar } from '../lib/yaklasan.js';
-import { gelirPaneliAc } from './gelir.js';
-import { ad, bekliyorIsareti, durumEtiketi, el, kisaDugme } from './ortak.js';
-import { yilSecici } from './secici.js';
+import { hedefDetayiAc } from './alim.js';
+import { hedefCizimi, ozgurlukYolu } from './cizim.js';
+import { denemePaneliAc } from './deneme.js';
+import { hedeflerPaneliAc } from './hedefler.js';
+import { ad, bekliyorIsareti, butunYillar, durumEtiketi, el, ikon } from './ortak.js';
+import { varlikPaneliAc } from './varlik.js';
 
 export function birikimEkrani() {
-  let { yil } = tarihOku(bugun());
   let istek = 0;
   let secili = null; // yaklaşan ödemelerde seçili ay: { yil, ay }
-  const secici = yilSecici((y) => { yil = y; ciz(); }, { yalnizBaslamis: true });
+  let hedefleriAc = null;
+  const ayar = el('button', { type: 'button', class: 'yuvarlak kartli', hidden: true, 'aria-label': t('hedefler.duzenle'), onclick: () => hedefleriAc() }, ikon('ayarlar', 22));
   const govde = el('div', { class: 'govde dolgulu genis' });
 
   async function ciz() {
     const bu = ++istek;
-    let yillar;
-    try {
-      // Toplam satırı geçmiş yılları, yaklaşan ödemeler sonraki yılları ister.
-      const ilk = await veri.yilVerisi(yil);
-      const digerleri = [...new Set([...ilk.yillar, tarihOku(bugun()).yil])].filter((y) => y !== yil);
-      yillar = [ilk, ...await Promise.all(digerleri.map((y) => veri.yilVerisi(y)))];
-    } catch {
+    let v;
+    try { v = await butunYillar(); } catch {
       if (bu === istek) govde.replaceChildren(el('p', { class: 'yakinda' }, t('buay.hata')));
       return;
     }
     if (bu !== istek) return;
-    const [{ yillar: kayitliYillar, hedefOrani, hedefler }] = yillar;
-    secici.guncelle(kayitliYillar, yil);
-    const buAy = tarihOku(bugun());
-    // Geçmiş yılda Ocak açılır ki "Bundan sonra hep" bütün yılı doldurabilsin.
-    const gelirAc = () => gelirPaneliAc({ yil, ay: yil === buAy.yil ? buAy.ay : 1, kaydedince: ciz });
-    govde.replaceChildren(
-      birikimKarti(birikimOzeti({ yillar, yil, hedefOrani, bugun: bugun() }), yil, gelirAc),
-      ...yaklasanBolumu(yaklasanlar(yillar.flatMap((v) => v.kayitlar), bugun()), secili, (a) => { secili = a; }),
-      ...hedefBolumu(hedefSatirlari(hedefler)));
+    const gun = bugun();
+    const ozet = portfoyOzeti(v);
+    const { guncel, cekilen } = ozet ? acilDus(ozet.son, v.kayitlar, gun) : {};
+    const p = ozet && { ...ozet, son: guncel, toplam: varlikToplami(guncel), cekilen };
+    const gelir = sonGelir(v.gelirler);
+    const aylik = gelir === null ? null : gelir * v.hedefOrani;
+    const aylikGider = yillikGider(v.kayitlar, gun) / 12;
+    const hedefler = hedefDagit({ hedefler: v.hedefler, toplam: p?.toplam ?? null, aylik, guncelleme: p?.son.tarih, bugun: gun, cekilen });
+    const o = p && ozgurluk({ toplam: p.toplam, aylikGider, aylik, bugun: gun });
+    ayar.hidden = !v.duzenlenir;
+    hedefleriAc = () => hedeflerPaneliAc({ hedefler: v.hedefler, hedefOrani: v.hedefOrani, kaydedince: ciz });
+    const guncelle = v.duzenlenir ? () => varlikPaneliAc({ son: p?.son ?? null, kaydedince: ciz }) : null;
+    const yaklasan = yaklasanlar(v.kayitlar, gun);
+    govde.replaceChildren(...[
+      p ? portfoyKarti(p, guncelle) : guncelle && bosKart(guncelle),
+      hedefKarti(hedefler, v.duzenlenir ? (hedef) => hedefDetayiAc({ hedef, hedefler: v.hedefler, varliklar: p ? [p.son] : [], duzenle: hedefleriAc, kaydedince: ciz }) : null),
+      o && ozgurlukKarti({ ...o, yillikGider: aylikGider * 12, yaklasan: yaklasan.toplam, kalan: p.toplam - yaklasan.toplam }, () => denemePaneliAc({ toplam: p.toplam, aylikGider, aylik: aylik ?? 0 })),
+      ...yaklasanBolumu(yaklasan, secili, (a) => { secili = a; }),
+    ].filter(Boolean));
   }
   ciz();
 
   return {
     kok: el('div', { class: 'ekran' },
-      el('header', { class: 'bas' }, el('div', {}, el('h1', {}, t('gezinme.birikim')), durumEtiketi()), secici.kok),
+      el('header', { class: 'bas' }, el('div', {}, el('h1', {}, t('gezinme.birikim')), durumEtiketi()), ayar),
       govde),
     uyan: ciz,
   };
 }
 
-function birikimKarti(b, yil, gelirAc) {
-  const toplam = b.toplam && el('div', { class: 'soluk toplam-satiri' },
-    t(b.toplam.tutar < 0 ? 'birikim.toplamAsti' : 'birikim.toplam', { yil: b.toplam.ilkYil, tutar: para(Math.abs(b.toplam.tutar)) }));
-  if (b.durum === 'gelirYok') {
-    return el('section', { class: 'kart birikim' },
-      el('div', { class: 'gelir-yok' },
-        el('div', {}, el('div', { class: 'soluk' }, t('birikim.yil', { yil })), el('div', { class: 'baslik' }, t('birikim.gelirYok'))),
-        kisaDugme('gelir', t('gelir.baslik'), gelirAc)),
-      toplam);
-  }
-  const asti = b.durum === 'asti';
-  const alt = asti ? t('birikim.geliriAsti')
-    : b.durum === 'kaldi' ? t('birikim.hedefeKaldi', { tutar: para(b.fark) })
-      : b.fark ? t('birikim.hedefiGecti', { tutar: para(b.fark) }) : t('birikim.hedefTam');
-  return el('section', { class: 'kart birikim' },
-    el('div', { class: 'ikili' },
-      el('div', {}, el('div', { class: 'soluk' }, asti ? t('yil.asan') : t('birikim.yil', { yil })),
-        el('div', { class: asti ? 'buyuk uyari' : 'buyuk iyi' }, para(Math.abs(b.birikim)))),
-      el('div', {}, el('div', { class: 'soluk' }, t('birikim.hedef')), el('div', { class: 'buyuk' }, para(b.hedef)))),
-    ilerleme(b),
-    el('div', { class: 'soluk' }, alt),
-    toplam);
+const bosKart = (guncelle) => el('section', { class: 'kart' },
+  el('button', { type: 'button', class: 'kesik-dugme', onclick: guncelle }, ikon('ekle', 22), t('varlik.gir')));
+
+function portfoyKarti(p, guncelle) {
+  const parcalar = VARLIKLAR.filter((a) => p.son[a] > 0);
+  const cubuk = el('div', { class: 'parcalar', 'aria-hidden': 'true' }, ...parcalar.map((a) => {
+    const i = el('i', { class: a });
+    i.style.flexGrow = p.son[a];
+    return i;
+  }));
+  return el('section', { class: 'kart' },
+    el('div', { class: 'dev-satir' }, el('b', { class: 'dev' }, para(p.toplam)),
+      guncelle && el('button', { type: 'button', class: 'yuvarlak', 'aria-label': t('varlik.baslik'), onclick: guncelle }, ikon('ekle', 22))),
+    p.degisim ? el('div', { class: p.degisim < 0 ? 'artis uyari' : 'artis' },
+      p.ay ? t('varlik.ayda', { tutar: isaretli(p.degisim), ayda: aydaAdi(p.ay.ay) }) : isaretli(p.degisim)) : null,
+    p.cekilen ? el('div', { class: 'artis uyari' }, t('varlik.acil', { tutar: para(p.cekilen) })) : null,
+    cubuk,
+    el('div', { class: 'parca-adlari' }, ...parcalar.map((a) => el('small', { class: 'isaret' }, el('i', { class: a }), t('genel.ayTutar', { ay: t(`varlik.${a}`), tutar: para(p.son[a]) })))));
 }
 
-function ilerleme(b) {
-  const dolu = el('div', { class: 'git' });
-  dolu.style.width = `${b.ilerleme * 100}%`;
-  const kok = el('div', { class: 'ilerle', role: 'img', 'aria-label': t('birikim.cubuk', { oran: yuzde((b.yuzde ?? 0) / 100) }) },
-    el('div', { class: 'yol' }), dolu);
-  if (b.yuzde !== null) {
-    const rozet = el('div', { class: b.yuzde > 99 ? 'rozet uzun' : 'rozet' }, yuzde(b.yuzde / 100));
-    rozet.style.left = `clamp(24px, ${b.ilerleme * 100}%, 100% - 24px)`;
-    kok.append(rozet);
-  }
-  return kok;
+function hedefKarti(hedefler, ac) {
+  if (!hedefler.length) return null;
+  return el('section', { class: 'kart izgara-uc hedef-kart', 'aria-label': t('hedefler.baslik') }, ...hedefler.map((h) => {
+    const alt = h.durum === 'hazir' ? t('hedefler.hazir') : h.tarih ? kisaAyYil(h.tarih.yil, h.tarih.ay) : yuzde(h.pay);
+    return el('button', { type: 'button', disabled: !ac, onclick: () => ac(h),
+      'aria-label': t('hedefler.ses', { ad: h.ad, biriken: para(h.biriken), hedef: para(h.hedef), durum: alt }) },
+    hedefCizimi(h.ad, h.pay), el('b', {}, h.ad), el('small', { class: h.durum === 'hazir' ? 'iyi' : '' }, alt));
+  }));
 }
+
+const ozgurlukKarti = (o, dene) => el('section', { class: 'kart' },
+  el('div', { class: 'baslik-satir' }, el('h2', {}, t('ozgurluk.baslik')), el('b', { class: 'ozgurluk-yili' }, o.tarih ? String(o.tarih.yil) : '–')),
+  ozgurlukYolu(o.pay),
+  el('dl', { class: 'ozgurluk-bilgi' }, ...[
+    ['gereken', para(Math.round(o.gereken))], ['ulasilan', yuzde(o.pay, 1)],
+    ['gider', para(Math.round(o.yillikGider))], ['yeter', t('sure.ay', { n: sayiKisa(o.yeterAy) })],
+    ['yaklasan', para(Math.round(o.yaklasan))], ['kalan', para(Math.round(o.kalan))],
+  ].map(([ad, deger]) => el('div', {}, el('dt', {}, t(`ozgurluk.${ad}`)), el('dd', { class: ad === 'kalan' && o.kalan < 0 ? 'uyari' : '' }, deger)))),
+  el('button', { type: 'button', class: 'hap dolu-hap simgeli tam-en', onclick: dene }, ikon('deneme', 20), t('deneme.baslik')));
 
 const bolumBasligi = (metin, tutar) => el('div', { class: 'bolum' }, el('h2', {}, metin), tutar ? el('b', {}, tutar) : null);
 
@@ -91,7 +103,9 @@ function yaklasanBolumu({ toplam, aylar }, onceki, secildi) {
     return [bolumBasligi(t('yaklasan.baslik')), el('section', { class: 'kart odeme-yok' }, t('yaklasan.yok'))];
   }
   const enCok = Math.max(...aylar.map((a) => a.toplam));
-  const kart = el('section', { class: 'kart odemeler', 'aria-live': 'polite' });
+  // Liste kapalı başlar; aya dokununca açılır, yeniden dokununca kapanır.
+  let acik = -1;
+  const kart = el('section', { class: 'kart odemeler', hidden: true, 'aria-live': 'polite' });
   const sutunlar = aylar.map((a, i) => {
     const boy = el('span', { class: 'boy' });
     boy.style.height = `${a.toplam > 0 ? Math.max(3, Math.round((a.toplam / enCok) * 62)) : 0}px`;
@@ -102,15 +116,18 @@ function yaklasanBolumu({ toplam, aylar }, onceki, secildi) {
       el('span', { class: 'yil' }, i && a.ay === 1 ? String(a.yil) : ''));
   });
   function sec(i) {
-    const a = aylar[i];
-    secildi({ yil: a.yil, ay: a.ay });
-    sutunlar.forEach((s, j) => s.setAttribute('aria-pressed', i === j));
+    acik = acik === i ? -1 : i;
+    const a = aylar[acik];
+    secildi(a ? { yil: a.yil, ay: a.ay } : null);
+    sutunlar.forEach((s, j) => s.setAttribute('aria-pressed', acik === j));
+    kart.hidden = !a;
+    if (!a) return;
     kart.replaceChildren(
       el('div', { class: 'baslik-satir' }, el('h2', {}, t('yaklasan.ay', { ay: ayAdi(a.yil, a.ay) })), el('span', { class: 'para' }, para(a.toplam))),
       ...(a.odemeler.length ? a.odemeler.map(odeme) : [el('p', { class: 'soluk bos-ay' }, t('yaklasan.ayBos'))]));
   }
   const eski = onceki ? aylar.findIndex((a) => a.yil === onceki.yil && a.ay === onceki.ay) : -1;
-  sec(eski >= 0 ? eski : aylar.findIndex((a) => a.odemeler.length));
+  if (eski >= 0) sec(eski);
   return [bolumBasligi(t('yaklasan.baslik'), para(toplam)), el('div', { class: 'odeme-sutunlari' }, ...sutunlar), kart];
 }
 
@@ -124,12 +141,3 @@ const odeme = (k) => el('div', { class: 'odeme-satir' },
   el('div', { class: 'ad-tutar' }, el('span', { class: 'ad' }, ad(k), bekliyorIsareti(k)), el('span', { class: 'para' }, para(k.tutar))),
   k.taksit ? inceCubuk(k.taksit.no / k.taksit.adet, 'harcanan') : null,
   el('div', { class: 'kucuk-ad' }, k.taksit ? t('yaklasan.taksit', { gun: gunYalin(k.tarih), ...k.taksit }) : gunYalin(k.tarih)));
-
-function hedefBolumu(hedefler) {
-  if (!hedefler.length) return [];
-  return [bolumBasligi(t('hedefler.baslik')), el('section', { class: 'kart hedefler' },
-    ...hedefler.map((h) => el('div', { class: 'hedef' },
-      el('div', { class: 'ad-tutar' }, el('span', { class: 'ad' }, h.ad),
-        el('span', { class: 'para' }, para(h.biriken), h.pay === null ? null : el('span', { class: 'soluk' }, ` ${t('hedefler.bolu', { n: tutarYalin(h.hedef) })}`))),
-      h.pay === null ? null : inceCubuk(h.pay, ''))))];
-}

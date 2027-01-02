@@ -5,7 +5,7 @@ import { mockOlustur } from '../data/mock.js';
 import { bellekDepo } from '../araclar/bellek-depo.js';
 import { apiOlustur } from '../data/api.js';
 import { ayOzeti } from '../lib/ozet.js';
-import { kategoriBul, KATEGORILER, KISAYOLLAR, ODEMELER } from '../lib/eslesme.js';
+import { kategoriBul, KATEGORILER, ODEMELER } from '../lib/eslesme.js';
 import metinler, { iyelikEki } from '../i18n/tr.js';
 import { gunAdi, kategoriEtiketi, para, yazilanTutar, yuzde } from '../i18n/index.js';
 
@@ -84,7 +84,8 @@ test('biçimler', () => {
 test('kullanılan bütün metin anahtarları tr.js içinde', () => {
   for (const x of [...KATEGORILER, ...ODEMELER]) assert.ok(metinler[x.etiket], x.etiket);
   for (const k of KATEGORILER) assert.ok(metinler[`ornekAciklama.${k.id}`], k.id);
-  for (const id of KISAYOLLAR) assert.ok(metinler[`kisayol.${id}`]);
+  for (const k of KATEGORILER) assert.ok(metinler[`kisayol.${k.id}`], k.id);
+  for (const o of ODEMELER) assert.ok(metinler[`odemeKisa.${o.id}`], o.id);
   for (const d of ['app.js', 'i18n/index.js', ...readdirSync(new URL('ekran/', kok)).map((f) => `ekran/${f}`)]) {
     for (const [, a] of oku(d).matchAll(/\bt\('([\w.]+)'/g)) assert.ok(metinler[a], `${d}: ${a}`);
   }

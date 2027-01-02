@@ -311,6 +311,46 @@ test('gelir: yazılır, silinir, bağlantı yokken kuyruğa girmez', async () =>
   assert.equal((await o.depo.kuyruk()).length, 0);
 });
 
+test('bütçe, birikim ve hedef: Sheet’e gider, cihazdaki veri de değişir, bağlantı yokken yazılmaz', async () => {
+  const o = await kur({ veri: { butceler: [{ kategori: 'Ulaşım (Akbil/Benzin)', tutar: 100 }], varliklar: [['2026-11-01', 10, 20, null]] } });
+  const v = () => o.api.yilVerisi(2026);
+  assert.deepEqual([(await v()).duzenlenir, (await v()).varliklar], [true, [{ tarih: '2026-11-01', fon: 10, hisse: 20, nakit: 0, alim: 0 }]]);
+  await o.api.butceKaydet({ kategori: 'Ulaşım (Akbil/Benzin)', tutar: 250 });
+  assert.deepEqual([o.sunucu.butceler[0].tutar, (await v()).butceler[0].tutar], [250, 250]);
+  assert.match((await o.api.butceKaydet({ kategori: 'Olmayan', tutar: 1 })).hata, /bulunamadı/);
+  for (const fon of [30, 40]) await o.api.varlikKaydet({ tarih: '2026-12-01', fon, hisse: 20, nakit: 5 });
+  assert.equal(o.sunucu.istekler.at(-1).tarih, '01.12.2026');
+  assert.deepEqual((await v()).varliklar.map((x) => x.fon), [10, 40]);
+  await o.api.hedefKaydet({ hedefler: [{ ad: 'Ev', hedef: 900 }], hedefOrani: 0.4 });
+  assert.deepEqual([o.sunucu.hedefOrani, (await v()).hedefOrani, (await v()).hedefler[0].ad], [0.4, 0.4, 'Ev']);
+  const onceki = await v();
+  await o.api.yenile();
+  assert.deepEqual(await v(), onceki); // cihazdaki değişiklik sunucudakiyle aynı
+  o.sunucu.kopuk = true;
+  assert.deepEqual(await o.api.butceKaydet({ kategori: 'Ulaşım (Akbil/Benzin)', tutar: 1 }), { success: false, neden: 'baglanti' });
+  assert.equal((await v()).butceler[0].tutar, 250);
+});
+
+test('hedef alımı: yanıtı kaybolup yinelense de bir kez düşer, sonraki güncelleme alımı silmez', async () => {
+  const o = await kur({ veri: { hedefler: [{ ad: 'Araba', hedef: 100 }, { ad: 'Ev', hedef: 900 }], varliklar: [['2026-12-01', 150, 0, 0]] } });
+  const alim = { ad: 'Araba', tarih: '2026-12-20', fon: 50, hisse: 0, nakit: 0, alim: 100 };
+  o.sunucu.yanitKaybolur = 1;
+  assert.equal((await o.api.alimKaydet(alim)).success, false);
+  assert.equal((await o.api.alimKaydet(alim)).success, true);
+  assert.deepEqual([o.sunucu.varliklar.at(-1), o.sunucu.hedefler.map((h) => h.ad)], [['2026-12-20', 50, 0, 0, 100], ['Ev']]);
+  await o.api.varlikKaydet({ tarih: '2026-12-20', fon: 55, hisse: 0, nakit: 0 });
+  const v = await o.api.yilVerisi(2026);
+  assert.deepEqual([v.varliklar.at(-1).fon, v.varliklar.at(-1).alim, v.hedefler.length, v.kayitlar.length], [55, 100, 1, 0]);
+  await o.api.yenile();
+  assert.deepEqual((await o.api.yilVerisi(2026)).varliklar, v.varliklar);
+});
+
+test('eski Apps Script sürümü: düzenleme kapalı, kalanı çalışır', async () => {
+  const o = await kur({ veri: { varliklar: null, hedefler: [{ ad: 'Ev', hedef: 100, biriken: 40 }] } });
+  const v = await o.api.yilVerisi(2026);
+  assert.deepEqual([v.duzenlenir, v.varliklar, v.hedefler.length], [false, [], 1]);
+});
+
 test('çıkış anahtarı, veriyi ve kuyruğu siler; yoldaki yanıt geri yazmaz', async () => {
   const o = await kur({ veri: { atlanan: [14, 27] } });
   assert.deepEqual(o.api.durum().atlanan, [14, 27]);

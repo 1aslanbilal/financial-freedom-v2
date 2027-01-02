@@ -1,12 +1,13 @@
 import { gunAdi, kategoriEtiketi, ONDALIK, para, t, yazilanTutar } from '../i18n/index.js';
 import { veri } from '../data/index.js';
+import { acilHarcamasi } from '../lib/acil.js';
 import { kategoriBul, KISAYOLLAR, odeme, odemeBul, ODEMELER } from '../lib/eslesme.js';
 import { kurus, taksitTutarlari } from '../lib/taksit.js';
-import { bugun } from '../lib/tarih.js';
+import { bugun, tarihOku } from '../lib/tarih.js';
 import { tusla } from '../lib/tutar.js';
 import { bekleyenSatiri } from './bekleyen.js';
 import { klavyeDuzeni } from './klavye.js';
-import { durumEtiketi, el, ikon, panelAc, secenekler, sigdir } from './ortak.js';
+import { durumEtiketi, el, ikon, karo, panelAc, secenekler, sigdir } from './ortak.js';
 
 const TAKSITLER = [1, 2, 3, 4, 5, 6, 9, 12];
 const TUSLAR = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'sil'];
@@ -39,12 +40,13 @@ export function ekleEkrani() {
   const tarih = el('input', { type: 'date', 'aria-label': t('ekle.tarih'), min: '2000-01-01', max: '2099-12-31',
     onclick: () => { try { tarih.showPicker(); } catch { /* tarayıcı kendi açar */ } },
     onchange: () => degistir({ tarih: tarih.value && tarih.validity.valid && tarih.value !== bugun() ? tarih.value : null }) });
+  const simge = el('div', { class: 'tutar-simge', 'aria-hidden': 'true' });
   const tutar = el('div', { class: 'tutar', 'aria-live': 'polite' });
   const ipucu = el('div', { class: 'ipucu', role: 'status' });
 
   const kisayollar = [...KISAYOLLAR, 'tumu'].map((id) => el('button', { type: 'button',
     onclick: () => (id === 'tumu' ? kategoriSec() : degistir({ kategori: kisayolAdi(id) })) },
-  el('span', { class: 'daire' }, ikon(id)), t(id === 'tumu' ? 'ekle.tumu' : `kisayol.${id}`)));
+  karo(id), t(id === 'tumu' ? 'ekle.tumu' : `kisayol.${id}`)));
 
   const aciklama = el('input', { type: 'text', class: 'aciklama', 'aria-label': t('ekle.aciklama'),
     maxlength: 120, autocomplete: 'off', enterkeyhint: 'done',
@@ -52,8 +54,21 @@ export function ekleEkrani() {
     onkeydown: (e) => { if (e.key === 'Enter') aciklama.blur(); } });
   aciklama.value = s.aciklama;
 
+  const acilNotu = el('small', { class: 'acil-notu', role: 'status' });
+  let sonBirikim = null; // son birikim kaydının tarihi; yoksa acil fon düşmez, not da çıkmaz
+  async function birikimiOku() {
+    try { sonBirikim = (await veri.yilVerisi(tarihOku(bugun()).yil)).varliklar?.at(-1)?.tarih ?? null; } catch { sonBirikim = null; }
+    guncelle();
+  }
+  function acilMetni() {
+    if (!sonBirikim || !acilHarcamasi(s.aciklama)) return '';
+    const gun = s.tarih ?? bugun();
+    if (s.taksit > 1) return t('ekle.acilTaksit');
+    return t(gun > bugun() ? 'ekle.acilGelecek' : gun > sonBirikim ? 'ekle.acil' : 'ekle.acilDahil');
+  }
+
   const odemeler = secenekler({ sinif: 'secim odeme', ad: t('ekle.odeme'),
-    liste: ODEMELER.map((o) => ({ deger: o.id, etiket: t(o.etiket) })),
+    liste: ODEMELER.map((o) => ({ deger: o.id, etiket: [ikon(o.id, 22), t(`odemeKisa.${o.id}`)], ad: t(o.etiket) })),
     sec: (id) => degistir({ odeme: id, taksit: 1 }) });
   const taksitler = secenekler({ sinif: 'taksitler', ad: t('ekle.taksit'),
     liste: TAKSITLER.map((n) => ({ deger: n, etiket: n === 1 ? t('ekle.pesin') : String(n) })),
@@ -108,7 +123,8 @@ export function ekleEkrani() {
       const { aylik, son } = taksitTutarlari(Number(s.tutar), s.taksit);
       return t(aylik === son ? 'ekle.taksitEsit' : 'ekle.taksitFarkli', { adet: s.taksit, aylik: para(aylik), son: para(son) });
     }
-    return kategoriEtiketi(seciliKategori());
+    // Kısayolların adı zaten ekranda yazıyor.
+    return KISAYOLLAR.some((id) => kisayolAdi(id) === seciliKategori()) ? '' : kategoriEtiketi(seciliKategori());
   }
   /** Son kaydın Sheet'e yazılıp yazılmadığı. */
   function sonDurum() {
@@ -127,16 +143,20 @@ export function ekleEkrani() {
   function guncelle() {
     seritCiz();
     const gun = s.tarih ?? bugun();
-    tarihYazi.textContent = s.tarih ? gunAdi(gun) : t('gun.bugunTarih', { tarih: gunAdi(gun) });
+    tarihYazi.textContent = s.tarih ? gunAdi(gun) : t('gun.bugun');
     if (tarih.value !== gun) tarih.value = gun;
     sigdir(tutar, yazilanTutar(s.tutar));
     tutar.classList.toggle('bos', !Number(s.tutar));
     sigdir(ipucu, ipucuMetni());
+    ipucu.hidden = !ipucu.textContent;
     ipucu.classList.toggle('uyari', s.durum === 'hata' || (s.durum !== 'kaydedildi' && !kategoriVar()));
     // Eşlemede olmayan kategori için örnek yok, yalnızca "Açıklama" yazar.
     const id = kategoriBul(seciliKategori())?.id;
+    simge.replaceChildren(karo(id, 'buyuk'));
     aciklama.placeholder = id ? t('ekle.aciklamaOrnek', { ornek: t(`ornekAciklama.${id}`) }) : t('ekle.aciklama');
     if (aciklama.value !== s.aciklama) aciklama.value = s.aciklama;
+    acilNotu.textContent = acilMetni();
+    acilNotu.hidden = !acilNotu.textContent;
     KISAYOLLAR.forEach((id, i) => {
       const k = kisayolAdi(id);
       kisayollar[i].hidden = !k; // Sheet'in listesinde yoksa seçilemez
@@ -150,22 +170,23 @@ export function ekleEkrani() {
     kaydetDugmesi.setAttribute('aria-disabled', !(gecerli() || s.durum === 'kaydedildi'));
   }
   guncelle();
+  birikimiOku();
 
   const kok = el('div', { class: 'ekran ekle' },
     el('header', { class: 'bas' },
       el('div', {}, baslik, durumEtiketi()),
       el('label', { class: 'hap' }, tarihYazi, tarih)),
     serit,
-    el('div', { class: 'tutar-alani' }, tutar, ipucu),
+    el('div', { class: 'tutar-alani' }, simge, tutar, ipucu),
     el('div', { class: 'kisayollar', role: 'group', 'aria-label': t('ekle.kategori') }, ...kisayollar),
-    el('div', { class: 'kart form' }, aciklama, odemeler.kok, taksitler.kok),
+    el('div', { class: 'kart form' }, aciklama, acilNotu, odemeler.kok, taksitler.kok),
     el('div', { class: 'tuslar', role: 'group', 'aria-label': t('ekle.tuslar') }, ...tuslar),
     el('div', { class: 'kaydet-alani' }, kaydetDugmesi));
 
   return {
     kok,
     kapat: klavyeDuzeni(aciklama, kok),
-    uyan: guncelle,
+    uyan: birikimiOku,
     tus(e) {
       if (e.target instanceof HTMLInputElement) return;
       const k = e.key === 'Backspace' ? 'sil' : e.key === ',' ? '.' : e.key;

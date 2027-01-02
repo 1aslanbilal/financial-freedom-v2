@@ -2,7 +2,7 @@ import { anAdi, para, t } from '../i18n/index.js';
 import { veri } from '../data/index.js';
 import { atlananMetni } from './bekleyen.js';
 import { gelirPaneliAc } from './gelir.js';
-import { el, panelAc, secenekler } from './ortak.js';
+import { el, ikon, panelAc, secenekler } from './ortak.js';
 
 /** gelir: seçili ayın geliri, girilmemişse null. */
 export function ayarlariAc({ yil, ay, gelir, degisince }) {
@@ -19,6 +19,7 @@ export function ayarlariAc({ yil, ay, gelir, degisince }) {
       p.close();
       gelirPaneliAc({ yil, ay, kaydedince: degisince });
     } }, el('span', {}, t('ayarlar.gelir')), el('span', { class: 'deger' }, gelir === null ? t('birikim.gelirYok') : para(gelir))),
+    el('a', { class: 'ayar-satir', href: '#butceler' }, t('butce.baslik'), ikon('ileri', 20)),
     ...(gercek?.ogeler ?? [el('button', { type: 'button', class: 'ayar-satir', onclick: () => dispatchEvent(new Event('anahtar-iste')) }, t('ayarlar.anahtar'))]));
   if (gercek) p.addEventListener('close', veri.dinle(gercek.guncelle));
 }

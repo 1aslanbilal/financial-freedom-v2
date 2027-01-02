@@ -2,6 +2,7 @@ import { t } from './i18n/index.js';
 import { api, ornekleBak, veri } from './data/index.js';
 import { durumEtiketleriniYenile, el, ikon } from './ekran/ortak.js';
 import { anahtarEkrani } from './ekran/anahtar.js';
+import { butcelerEkrani } from './ekran/butce.js';
 import { birikimEkrani } from './ekran/birikim.js';
 import { ekleEkrani, kaydiDuzelt } from './ekran/ekle.js';
 import { buayEkrani } from './ekran/buay.js';
@@ -14,10 +15,11 @@ const EKRANLAR = {
   kategoriler: kategorilerEkrani,
   birikim: birikimEkrani,
   yil: yilEkrani,
+  butceler: butcelerEkrani,
 };
 const SEKMELER = ['ekle', 'buay', 'kategoriler', 'birikim'];
-// Alt gezinmede yeri olmayan ekran Bu ay'dan açılır.
-const UST_SEKME = { yil: 'buay' };
+// Alt gezinmede yeri olmayan ekranların bağlı olduğu sekme.
+const UST_SEKME = { yil: 'buay', butceler: 'kategoriler' };
 
 const alan = document.getElementById('ekran');
 const gezinme = document.getElementById('gezinme');

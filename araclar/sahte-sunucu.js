@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { hedefCikar } from '../lib/alim.js';
 import { taksitBol, taksitNotu } from '../lib/taksit.js';
 
 export const DENEME_ANAHTARI = 'deneme-anahtari';
@@ -14,6 +15,7 @@ export function sahteSunucu({ anahtar = DENEME_ANAHTARI, veri = {} } = {}) {
     anahtar,
     kayitlar: [], atlanan: [], kategoriler: ['Market & Gıda', 'Yemek & Kafe', 'Ev & Teknoloji', 'Evcil Hayvan'],
     gelirler: {}, butceler: [], hedefOrani: 0.5, hedefler: [],
+    varliklar: [], // null: bütçe, hedef ve birikim yazamayan eski sürüm
     ...veri,
     istekler: [], // gelen gövdeler, anahtarsız
     kopuk: false, // istek hiç ulaşmaz
@@ -48,16 +50,50 @@ export function sahteSunucu({ anahtar = DENEME_ANAHTARI, veri = {} } = {}) {
     return { success: true, adet: son - ay + 1 };
   }
 
+  const tutarMi = (n) => typeof n === 'number' && n >= 0;
+  function butce({ kategori, tutar }) {
+    const b = s.butceler.find((x) => x.kategori === kategori);
+    if (!b) return { success: false, hata: 'Bütçe satırı bulunamadı' };
+    if (!tutarMi(tutar)) return { success: false, hata: 'Geçersiz tutar' };
+    b.tutar = tutar;
+    return { success: true };
+  }
+  function varlik({ tarih, fon, hisse, nakit, alim }) {
+    const t = /^(\d\d)\.(\d\d)\.(\d{4})$/.exec(tarih);
+    if (!t || ![fon, hisse, nakit].every(tutarMi)) return { success: false, hata: 'Geçersiz birikim' };
+    const gun = `${t[3]}-${t[2]}-${t[1]}`;
+    const eski = s.varliklar.find((v) => v[0] === gun);
+    s.varliklar = [...s.varliklar.filter((v) => v !== eski), [gun, fon, hisse, nakit, alim ?? eski?.[4] ?? 0]];
+    return { success: true };
+  }
+  function alim(g) {
+    if (!(tutarMi(g.alim) && g.alim > 0)) return { success: false, hata: 'Geçersiz tutar' };
+    const y = varlik(g);
+    if (y.success) s.hedefler = hedefCikar(s.hedefler, g.ad); // hedef zaten kalkmışsa bir şey değişmez
+    return y;
+  }
+  function hedef({ hedefler, hedefOrani }) {
+    if (!Array.isArray(hedefler) || hedefler.length > 6 || !(hedefOrani >= 0 && hedefOrani <= 1)
+      || !hedefler.every((h) => h.ad && tutarMi(h.hedef))) return { success: false, hata: 'Geçersiz hedef' };
+    s.hedefler = hedefler.map((h) => ({ ...h, biriken: 0 }));
+    s.hedefOrani = hedefOrani;
+    return { success: true };
+  }
+
   /** Yanıt metni. null: HTML hata sayfası. */
   s.isle = (metin) => {
     const { key, ...g } = JSON.parse(metin);
     s.istekler.push(g);
     if (key !== s.anahtar) return { success: false, hata: 'Yetkisiz istek' };
     if (g.action === 'veri') {
-      const { kayitlar, atlanan, kategoriler, gelirler, butceler, hedefOrani, hedefler } = s;
-      return { success: true, kayitlar, atlanan, kategoriler, gelirler, butceler, hedefOrani, hedefler };
+      const { kayitlar, atlanan, kategoriler, gelirler, butceler, hedefOrani, hedefler, varliklar } = s;
+      return { success: true, kayitlar, atlanan, kategoriler, gelirler, butceler, hedefOrani, hedefler, ...(varliklar ? { varliklar } : {}) };
     }
     if (g.action === 'gelir') return gelir(g);
+    if (s.varliklar && g.action === 'butce') return butce(g);
+    if (s.varliklar && g.action === 'varlik') return varlik(g);
+    if (s.varliklar && g.action === 'alim') return alim(g);
+    if (s.varliklar && g.action === 'hedef') return hedef(g);
     if (s.hatalar.length) {
       const hata = s.hatalar.shift();
       return hata === null ? null : { success: false, hata };

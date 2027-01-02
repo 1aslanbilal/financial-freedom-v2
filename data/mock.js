@@ -1,5 +1,8 @@
 // Örnek veri sağlayıcısı. Bütün rakamlar uydurmadır (docs/tasarim taslaklarından).
 // Kayıtlar yalnızca bellekte durur, sayfa yenilenince başa döner.
+import { hedefCikar } from '../lib/alim.js';
+import { butceDegistir, varlikEkle } from '../lib/degisiklik.js';
+import { EN_COK_HEDEF } from '../lib/hedef.js';
 import { kategori, KATEGORILER, odeme, odemeBul } from '../lib/eslesme.js';
 import { EN_COK_TAKSIT, kurus, taksitBol, taksitNotu } from '../lib/taksit.js';
 import { tarihOku, tarihYaz } from '../lib/tarih.js';
@@ -116,10 +119,14 @@ function ornekKayitlar() {
 
 const HEDEF_ORANI = 0.5;
 const HEDEFLER = [
-  { ad: 'Acil Fon', hedef: 120000, biriken: 90000 },
-  { ad: 'Yeni bisiklet', hedef: 40000, biriken: 40000 },
-  { ad: 'Yaz tatili', hedef: 60000, biriken: 18000 },
-  { ad: 'Kurs', hedef: 20000, biriken: 4000 },
+  { ad: 'Acil fon', hedef: 250000, biriken: 250000 },
+  { ad: 'Araba', hedef: 400000, biriken: 170000 },
+  { ad: 'Ev', hedef: 2000000, biriken: 0 },
+];
+const VARLIKLAR = [
+  { tarih: '2026-11-01', fon: 245000, hisse: 97000, nakit: 0 },
+  { tarih: '2026-12-01', fon: 270000, hisse: 102000, nakit: 0 },
+  { tarih: '2027-01-01', fon: 300000, hisse: 120000, nakit: 0 },
 ];
 
 const GELIRLER = {
@@ -131,6 +138,8 @@ const GELIRLER = {
 export function mockOlustur() {
   const kayitlar = ornekKayitlar();
   const gelirler = structuredClone(GELIRLER);
+  let butceler = Object.entries(BUTCELER).map(([id, tutar]) => ({ kategori: kategori(id).sheet, tutar }));
+  let hedefler = HEDEFLER, hedefOrani = HEDEF_ORANI, varliklar = VARLIKLAR;
   const islenen = new Map();
   return {
     ornek: true,
@@ -143,9 +152,11 @@ export function mockOlustur() {
         yillar: [...new Set(kayitlar.map((k) => tarihOku(k.tarih).yil))].sort(),
         kayitlar: kayitlar.filter((k) => tarihOku(k.tarih).yil === yil).map((k) => ({ ...k })),
         gelirler: [...(gelirler[yil] ?? Array(12).fill(null))],
-        butceler: Object.entries(BUTCELER).map(([id, tutar]) => ({ kategori: kategori(id).sheet, tutar })),
-        hedefOrani: HEDEF_ORANI,
-        hedefler: HEDEFLER.map((h) => ({ ...h })),
+        butceler: structuredClone(butceler),
+        hedefOrani,
+        hedefler: structuredClone(hedefler),
+        varliklar: structuredClone(varliklar),
+        duzenlenir: true,
       };
     },
 
@@ -172,6 +183,28 @@ export function mockOlustur() {
       const son = sonrakiler ? 12 : ay;
       for (let a = ay; a <= son; a++) gelirler[yil][a - 1] = tutar;
       return { success: true, adet: son - ay + 1 };
+    },
+    async butceKaydet({ kategori: kat, tutar }) {
+      if (!(tutar >= 0)) return { success: false, hata: 'Geçersiz bütçe' };
+      butceler = butceDegistir(butceler, kat, tutar);
+      return { success: true };
+    },
+    async varlikKaydet({ tarih, fon, hisse, nakit }) {
+      if (![fon, hisse, nakit].every((n) => n >= 0)) return { success: false, hata: 'Geçersiz tutar' };
+      varliklar = varlikEkle(varliklar, { tarih, fon, hisse, nakit });
+      return { success: true };
+    },
+    async alimKaydet({ ad, tarih, fon, hisse, nakit, alim }) {
+      if (!(alim > 0) || ![fon, hisse, nakit].every((n) => n >= 0)) return { success: false, hata: 'Geçersiz tutar' };
+      varliklar = varlikEkle(varliklar, { tarih, fon, hisse, nakit, alim });
+      hedefler = hedefCikar(hedefler, ad);
+      return { success: true };
+    },
+    async hedefKaydet({ hedefler: yeni, hedefOrani: oran }) {
+      if (yeni.length > EN_COK_HEDEF || !(oran >= 0 && oran <= 1)) return { success: false, hata: 'Geçersiz hedef' };
+      hedefler = yeni.map((h) => ({ ...h, biriken: 0 }));
+      hedefOrani = oran;
+      return { success: true };
     },
   };
 }
