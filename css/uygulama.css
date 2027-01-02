@@ -350,7 +350,7 @@ small.secili { font-weight: 700; color: var(--ink); }
 .hedef-kart button { justify-content: flex-start; }
 .hedef-kart b { line-height: 1.2; overflow-wrap: anywhere; }
 .hedef-kart.dortlu { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 18px 6px; }
-.hedef-kart.dortlu b { font-size: 14px; }
+.hedef-kart.dortlu b { min-width: min-content; max-width: 4.4em; font-size: 14px; overflow-wrap: break-word; }
 .hedef-kart.dortlu small { margin-top: auto; padding-top: 2px; font-size: 13px; }
 .hedef-cizim { display: block; flex: none; }
 .ozgurluk-yili { font-size: 30px; }
