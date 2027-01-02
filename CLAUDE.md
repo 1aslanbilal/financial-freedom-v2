@@ -36,13 +36,13 @@ Tek kullanıcılı kişisel harcama uygulaması. iPhone ana ekranına ve Mac Doc
 - Yanıt `{ success, mesaj, adet, tekrar }` veya `{ success: false, hata }`. HTTP kodu hatada da 200 olur, `success` alanına bak.
 
 ## Dil
-Uygulama şimdilik yalnızca Türkçe, ama ikinci dil sonradan ekranlara dokunmadan eklenebilmeli.
-- Ekranda görünen bütün metinler `i18n/tr.js` içinde anahtarla durur. Ekran koduna doğrudan metin yazma.
+Uygulama Türkçe ve İngilizce. Dil Ayarlar'dan seçilir, cihazda saklanır; seçilmemişse Türkçedir. Yeni dil ekranlara dokunmadan eklenebilmeli.
+- Ekranda görünen bütün metinler `i18n/tr.js` ve `i18n/en.js` içinde aynı anahtarla durur. Ekran koduna doğrudan metin yazma.
 - Sheet'e her dilde aynı veri gider: kategori ve ödeme yöntemi Sheet'teki Türkçe adıyla, tutar sayı olarak, tarih `GG.AA.YYYY` olarak. Çevrilen yalnızca ekrandaki etikettir.
 - Kategorilerin kod içinde sabit bir kimliği vardır (örnek: `market`). Kimlik, Sheet adı ve etiket tek dosyada eşlenir. Eşlemede olmayan kategori Sheet'teki adıyla gösterilir.
 - Taksit notu `Taksit k/n · #KOD` biçimi çevrilmez.
 - Tarih ve tutar gösterimi `Intl` ile, seçili dile göre. Para birimi ₺ kalır.
-- Dil seçimi ekranı ikinci dil gelene kadar görünmez.
+- Kullanıcının yazdığı metinler (açıklama, hedef adı) ve örnek veri çevrilmez. Apps Script'in hata metinleri `en.js` içinde eşlenir.
 
 ## Güvenlik
 - Okuma uç noktası finansal veri döndürür: `API_KEY` tanımlı değilse de istek reddedilmeli (varsayılan kapalı).

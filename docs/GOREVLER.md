@@ -74,6 +74,6 @@ Uygulanan yayın sırası:
 Geri dönüş: uygulama etiketli hale, Apps Script önceki sürüme, Sheet'te yalnızca değişen üç sekme yedekteki haline döner. Arada girilen harcama kayıtları korunur.
 
 ## Sonra
-Yeni kategori ekleme (bütçe satırı, formül ve açılır liste birlikte), web bildirimi, İngilizce (`i18n/en.js` ve Ayarlar'da dil seçimi).
+Yeni kategori ekleme (bütçe satırı, formül ve açılır liste birlikte), web bildirimi.
 
 Başkalarına açmak ayrı bir iştir: her kullanıcıya ayrı veri alanı ve giriş gerekir. `data/` katmanı bu yüzden ayrı tutulur.

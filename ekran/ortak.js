@@ -1,4 +1,4 @@
-import { anAdi, kategoriEtiketi, t } from '../i18n/index.js';
+import { anAdi, kategoriEtiketi, sunucuHatasi, t } from '../i18n/index.js';
 import { veri } from '../data/index.js';
 import { bugun, tarihOku } from '../lib/tarih.js';
 
@@ -157,7 +157,7 @@ export function kaydetAlani({ metin = 'ekle.kaydet', gecerli = () => true, yaz, 
     try { y = await is(); } catch { y = { success: false }; }
     mesgul = false;
     if (y.success) { bitince(); return; }
-    hata.textContent = y.hata || t(y.neden === 'baglanti' ? 'kayit.baglanti' : 'ekle.hata');
+    hata.textContent = sunucuHatasi(y.hata) || t(y.neden === 'baglanti' ? 'kayit.baglanti' : 'ekle.hata');
     guncelle();
   }
   guncelle();

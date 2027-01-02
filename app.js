@@ -1,4 +1,4 @@
-import { t } from './i18n/index.js';
+import { DIL, t } from './i18n/index.js';
 import { api, ornekleBak, veri } from './data/index.js';
 import { durumEtiketleriniYenile, el, ikon } from './ekran/ortak.js';
 import { anahtarEkrani } from './ekran/anahtar.js';
@@ -60,6 +60,7 @@ function anahtarIste() {
   yerlestir(() => anahtarEkrani({ girildi: gec(false), ornek: gec(true) }));
 }
 
+document.documentElement.lang = DIL;
 document.title = t('uygulama.ad');
 addEventListener('hashchange', goster);
 addEventListener('anahtar-iste', anahtarIste);

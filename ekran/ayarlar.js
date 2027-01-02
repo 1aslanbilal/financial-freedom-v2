@@ -1,4 +1,4 @@
-import { anAdi, para, t } from '../i18n/index.js';
+import { anAdi, DIL, DIL_LISTESI, dilSec, para, t } from '../i18n/index.js';
 import { veri } from '../data/index.js';
 import { atlananMetni } from './bekleyen.js';
 import { gelirPaneliAc } from './gelir.js';
@@ -12,9 +12,15 @@ export function ayarlariAc({ yil, ay, gelir, degisince }) {
     sec: (deger) => { window.tema.sec(deger); tema.guncelle(deger); },
   });
   tema.guncelle(window.tema.secim);
+  const dil = secenekler({
+    sinif: 'secim ikili-secim', ad: t('ayarlar.dil'),
+    liste: DIL_LISTESI.map((deger) => ({ deger, etiket: t(`dil.${deger}`) })), sec: dilSec,
+  });
+  dil.guncelle(DIL);
   const gercek = veri.ornek ? null : veriSatirlari(() => p.close());
   const p = panelAc(t('ayarlar.baslik'),
     el('div', { class: 'ayar-ad' }, t('ayarlar.gorunum')), tema.kok,
+    el('div', { class: 'ayar-ad' }, t('ayarlar.dil')), dil.kok,
     el('button', { type: 'button', class: 'ayar-satir', onclick: () => {
       p.close();
       gelirPaneliAc({ yil, ay, kaydedince: degisince });

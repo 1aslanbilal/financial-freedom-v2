@@ -15,6 +15,10 @@ const AYDA = ['Ocakta', 'Şubatta', 'Martta', 'Nisanda', 'Mayısta', 'Haziranda'
 const AYDAN = ['Ocaktan', 'Şubattan', 'Marttan', 'Nisandan', 'Mayıstan', 'Hazirandan', 'Temmuzdan', 'Ağustostan', 'Eylülden', 'Ekimden', 'Kasımdan', 'Aralıktan'];
 
 export const YEREL = 'tr-TR';
+export const KISA_AY_YERELI = YEREL;
+
+// Apps Script zaten Türkçe yanıt verir.
+export const SUNUCU_HATALARI = [];
 
 export default {
   'uygulama.ad': 'Harcama',
@@ -307,11 +311,14 @@ export default {
 
   'ayarlar.baslik': 'Ayarlar',
   'ayarlar.gorunum': 'Görünüm',
+  'ayarlar.dil': 'Dil',
   'ayarlar.gelir': 'Aylık gelir',
   'ayarlar.anahtar': 'Anahtarını gir',
   'tema.otomatik': 'Otomatik',
   'tema.acik': 'Açık',
   'tema.koyu': 'Koyu',
+  'dil.tr': 'Türkçe',
+  'dil.en': 'English',
 
   'kategori.market': 'Market & Gıda',
   'kategori.yemek': 'Yemek & Kafe',

@@ -34,7 +34,7 @@ Yazı tipi Onest, rakamlar `tabular-nums`. Dokunma alanı en az 44 px. Üst ve a
   4. Yaklaşan ödemeler: bugünden sonraki tarihli bütün kayıtlar, ay ay toplam. Ayın ödemeleri kapalı başlar, aya dokununca açılır.
   - Getiri = birikimdeki değişim + alınan hedefler − (dönemin geliri − gideri). Dönem, önceki kaydın ayından son kaydın ayına kadar olan tam aylardır. Gelir eksikse getiri gösterilmez.
   - Apps Script `varliklar` göndermiyorsa (eski sürüm) düzenleme düğmeleri gizlenir.
-- **Ayarlar**: Otomatik / Açık / Koyu görünüm, aylık gelir, Bütçeler, son güncelleme ve Yenile, okunamayan Sheet satırları, "Bu cihazdan çıkış".
+- **Ayarlar**: Otomatik / Açık / Koyu görünüm, Türkçe / English dil seçimi (sayfa yeniden açılır), aylık gelir, Bütçeler, son güncelleme ve Yenile, okunamayan Sheet satırları, "Bu cihazdan çıkış".
 - **Anahtar ekranı** (`docs/tasarim/Gorsel.html`): üstte dağ yolu çizimi, açıklama soru işaretiyle açılır. Anahtar yoksa veya geçersizse açılır, alt menü gizlenir. "Örnek veriyle bak" kalıcı değildir.
 - **Bekleyen kayıtlar** (taslaklarda yok): Ekle'de üstte satır, dokununca panel. Reddedilen ve gönderilemeyen kayıt Bu ay'da da uyarı olarak çıkar. Listelerde "Bekliyor" işareti.
 

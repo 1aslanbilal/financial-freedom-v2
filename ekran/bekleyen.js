@@ -1,4 +1,4 @@
-import { gunAdi, kategoriEtiketi, liste, para, t } from '../i18n/index.js';
+import { gunAdi, kategoriEtiketi, liste, para, sunucuHatasi, t } from '../i18n/index.js';
 import { veri } from '../data/index.js';
 import { ad, el, ikon, onayliDugme, panelAc } from './ortak.js';
 
@@ -52,7 +52,7 @@ export function bekleyenPaneliAc() {
       el('div', { class: 'ad-tutar' }, el('span', { class: 'ad' }, ad(k)), el('span', { class: 'para' }, para(k.tutar))),
       el('div', { class: 'kucuk-ad' }, [gunAdi(k.tarih), kategoriEtiketi(k.kategori), k.taksit > 1 ? t('bekleyen.taksit', { adet: k.taksit }) : null].filter(Boolean).join(', ')),
       el('div', { class: b.hal === 'bekliyor' ? 'bekleyen-durum' : 'bekleyen-durum uyari' }, durum),
-      b.hata ? el('div', { class: 'bekleyen-hata' }, b.hata) : null,
+      b.hata ? el('div', { class: 'bekleyen-hata' }, sunucuHatasi(b.hata)) : null,
       dugmeler.length ? el('div', { class: 'bekleyen-dugmeler' }, ...dugmeler) : null);
   }
   async function duzelt(rid) {

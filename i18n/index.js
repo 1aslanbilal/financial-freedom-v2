@@ -1,6 +1,30 @@
-import metinler, { YEREL } from './tr.js';
+import * as tr from './tr.js';
+import * as en from './en.js';
 import { kategoriBul, odemeBul } from '../lib/eslesme.js';
 import { bugun, dun, tarihOku } from '../lib/tarih.js';
+
+const DILLER = { tr, en };
+const DIL_ANAHTARI = 'dil';
+export const DIL_LISTESI = Object.keys(DILLER);
+
+function kayitliDil() {
+  try { return localStorage.getItem(DIL_ANAHTARI); } catch { return null; }
+}
+/** Seçilmemişse Türkçe. Biçimler açılışta bir kez kurulur, bu yüzden dil değişince sayfa yeniden açılır. */
+export const DIL = Object.hasOwn(DILLER, kayitliDil() ?? '') ? kayitliDil() : 'tr';
+const { default: metinler, YEREL, KISA_AY_YERELI, SUNUCU_HATALARI } = DILLER[DIL];
+
+export function dilSec(dil) {
+  if (dil === DIL) return;
+  try { localStorage.setItem(DIL_ANAHTARI, dil); } catch { return; }
+  location.reload();
+}
+
+/** Apps Script hataları Türkçe gelir. Tanınmayan hata olduğu gibi kalır. */
+export function sunucuHatasi(hata) {
+  const sade = String(hata ?? '').replace(/^(error|exception|hata):\s*/iu, '');
+  return SUNUCU_HATALARI.find(([kalip]) => kalip.test(sade))?.[1] ?? hata;
+}
 
 export function t(anahtar, alanlar = {}) {
   const m = metinler[anahtar];
@@ -11,12 +35,12 @@ export function t(anahtar, alanlar = {}) {
 
 const tamSayi = new Intl.NumberFormat(YEREL, { maximumFractionDigits: 0 });
 const kesirli = new Intl.NumberFormat(YEREL, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const tarihBicimi = (secenek) => {
-  const b = new Intl.DateTimeFormat(YEREL, { ...secenek, timeZone: 'UTC' });
+const tarihBicimi = (secenek, yerel = YEREL) => {
+  const b = new Intl.DateTimeFormat(yerel, { ...secenek, timeZone: 'UTC' });
   return (yil, ay, gun) => b.format(new Date(Date.UTC(yil, ay - 1, gun)));
 };
 const ayBicimi = tarihBicimi({ month: 'long' });
-const ayKisaBicimi = tarihBicimi({ month: 'short' });
+const ayKisaBicimi = tarihBicimi({ month: 'short' }, KISA_AY_YERELI);
 const ayYilBicimi = tarihBicimi({ month: 'long', year: 'numeric' });
 const kisaAyYilBicimi = tarihBicimi({ month: 'short', year: 'numeric' });
 const gunAyBicimi = tarihBicimi({ day: 'numeric', month: 'long' });

@@ -31,12 +31,12 @@ const SEKILLER = {
   ev: [['path', { d: 'M50 6L4 46h11v42h26V62h18v26h26V46h11z' }]],
   bayrak: [['path', { d: 'M22 4h9v84h-9z' }], ['path', { d: 'M36 8h48L70 28l14 20H36z' }]],
 };
-/** Hedefin adındaki kelimeye göre çizim. Ad Sheet'ten gelir, bu yüzden Türkçedir. */
+/** Hedefin adındaki kelimeye göre çizim. Adı kullanıcı yazar, iki dilde de tanınır. */
 function sekil(ad) {
   const kelimeler = String(ad).toLocaleLowerCase('tr').split(/[^\p{L}]+/u);
   if (acilHedefi(ad)) return 'kalkan';
-  if (kelimeler.some((k) => k.startsWith('araba') || k.startsWith('araç'))) return 'araba';
-  return kelimeler.some((k) => k === 'ev' || k === 'evi' || k === 'konut') ? 'ev' : 'bayrak';
+  if (kelimeler.some((k) => k.startsWith('araba') || k.startsWith('araç') || k === 'car')) return 'araba';
+  return kelimeler.some((k) => k === 'ev' || k === 'evi' || k === 'konut' || k === 'house' || k === 'home') ? 'ev' : 'bayrak';
 }
 
 let sira = 0;

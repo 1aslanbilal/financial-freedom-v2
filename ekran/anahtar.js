@@ -1,4 +1,4 @@
-import { t } from '../i18n/index.js';
+import { sunucuHatasi, t } from '../i18n/index.js';
 import { api } from '../data/index.js';
 import { anahtarOku } from '../lib/anahtar.js';
 import { manzara } from './cizim.js';
@@ -38,7 +38,7 @@ export function anahtarEkrani({ girildi, ornek }) {
       girildi();
       return;
     }
-    guncelle(y.hata ? t('anahtar.sunucu', { hata: y.hata }) : t(`anahtar.${y.neden}`), true);
+    guncelle(y.hata ? t('anahtar.sunucu', { hata: sunucuHatasi(y.hata) }) : t(`anahtar.${y.neden}`), true);
   }
   guncelle(gecersiz ? t('anahtar.gecersiz') : '', gecersiz);
 

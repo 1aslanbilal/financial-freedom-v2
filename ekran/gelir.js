@@ -1,4 +1,4 @@
-import { ayAdi, ayYalin, liste, para, t, yazilanTutar, yuzde } from '../i18n/index.js';
+import { ayAdi, ayYalin, liste, para, sunucuHatasi, t, yazilanTutar, yuzde } from '../i18n/index.js';
 import { veri } from '../data/index.js';
 import { gelirDegisimi, gelirTusla } from '../lib/gelir.js';
 import { ayOzeti } from '../lib/ozet.js';
@@ -49,7 +49,7 @@ export async function gelirPaneliAc({ yil, ay, kaydedince }) {
       kaydedince();
       return;
     }
-    Object.assign(s, { durum: 'hata', hata: yanit.hata || t(yanit.neden === 'baglanti' ? 'gelir.baglanti' : 'gelir.hata') });
+    Object.assign(s, { durum: 'hata', hata: sunucuHatasi(yanit.hata) || t(yanit.neden === 'baglanti' ? 'gelir.baglanti' : 'gelir.hata') });
     guncelle();
   }
 
