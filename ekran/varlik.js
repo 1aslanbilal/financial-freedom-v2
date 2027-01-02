@@ -1,15 +1,17 @@
 import { ayKisa, ayYalin, isaretli, para, t, yazilanTutar } from '../i18n/index.js';
 import { veri } from '../data/index.js';
 import { gelirTusla } from '../lib/gelir.js';
+import { kalanEkle } from '../lib/kalan.js';
 import { ayBirikimi, ayCoz, ayNo, portfoyOzeti, VARLIKLAR, varlikToplami } from '../lib/portfoy.js';
 import { bugun } from '../lib/tarih.js';
 import { butunYillar, el, ikon, karo, kaydetAlani, panelAc, sigdir, sutunGrafigi, tuslariDinle, tusTakimi } from './ortak.js';
 
-/** son: son birikim kaydı, yoksa null. */
-export function varlikPaneliAc({ son, kaydedince }) {
-  const metin = Object.fromEntries(VARLIKLAR.map((a) => [a, son?.[a] ? String(son[a]) : '']));
+/** son: son birikim kaydı, yoksa null. kalan: biten aylardan kalan, hazır eklenecek tutar. */
+export function varlikPaneliAc({ son, kalan = 0, kaydedince }) {
+  const ilk = kalan ? kalanEkle(son, kalan) : son;
+  const metin = Object.fromEntries(VARLIKLAR.map((a) => [a, ilk?.[a] ? String(ilk[a]) : '']));
   const dokunulan = new Set();
-  let etkin = VARLIKLAR[0];
+  let etkin = kalan > 0 ? 'nakit' : VARLIKLAR[0];
   const deger = () => Object.fromEntries(VARLIKLAR.map((a) => [a, Number(metin[a]) || 0]));
   const yazilar = {}, dugmeler = {};
   for (const a of VARLIKLAR) {
@@ -37,7 +39,7 @@ export function varlikPaneliAc({ son, kaydedince }) {
   });
   function guncelle() {
     for (const a of VARLIKLAR) {
-      yazilar[a].textContent = yazilanTutar(metin[a]);
+      yazilar[a].textContent = dokunulan.has(a) ? yazilanTutar(metin[a]) : para(Number(metin[a]) || 0);
       dugmeler[a].setAttribute('aria-pressed', a === etkin);
     }
     const n = varlikToplami(deger());
@@ -49,6 +51,7 @@ export function varlikPaneliAc({ son, kaydedince }) {
   }
   guncelle();
   const p = panelAc(t('varlik.baslik'), ...Object.values(dugmeler),
+    kalan > 0 ? el('p', { class: 'ayar-not soluk' }, t('kalan.not')) : null,
     el('div', { class: 'varlik-toplam', 'aria-live': 'polite' }, toplam, fark), tusTakimi(bas), ...kaydet.ogeler);
   p.classList.add('tuslu-panel');
   tuslariDinle(p, bas);

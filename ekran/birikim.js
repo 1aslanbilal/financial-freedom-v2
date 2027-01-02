@@ -1,12 +1,14 @@
-import { ayAdi, aydaAdi, ayKisa, gunYalin, isaretli, kisaAyYil, para, sayiKisa, t, yuzde } from '../i18n/index.js';
+import { ayAdi, aydaAdi, ayKisa, gunYalin, isaretli, kalanAdi, kisaAyYil, para, sayiKisa, t, yuzde } from '../i18n/index.js';
 import { acilDus } from '../lib/acil.js';
 import { hedefDagit, ozgurluk, sonGelir, yillikGider } from '../lib/hedef.js';
+import { kalanOzeti } from '../lib/kalan.js';
 import { portfoyOzeti, VARLIKLAR, varlikToplami } from '../lib/portfoy.js';
 import { bugun } from '../lib/tarih.js';
 import { yaklasanlar } from '../lib/yaklasan.js';
 import { hedefDetayiAc } from './alim.js';
 import { hedefCizimi, ozgurlukYolu } from './cizim.js';
 import { denemePaneliAc } from './deneme.js';
+import { gelirPaneliAc } from './gelir.js';
 import { hedeflerPaneliAc } from './hedefler.js';
 import { ad, bekliyorIsareti, butunYillar, durumEtiketi, el, ikon } from './ortak.js';
 import { varlikPaneliAc } from './varlik.js';
@@ -38,9 +40,14 @@ export function birikimEkrani() {
     ayar.hidden = !v.duzenlenir;
     hedefleriAc = () => hedeflerPaneliAc({ hedefler: v.hedefler, hedefOrani: v.hedefOrani, kaydedince: ciz });
     const guncelle = v.duzenlenir ? () => varlikPaneliAc({ son: p?.son ?? null, kaydedince: ciz }) : null;
+    const kalan = v.duzenlenir ? kalanOzeti({ ...v, bugun: gun }) : null;
     const yaklasan = yaklasanlar(v.kayitlar, gun);
     govde.replaceChildren(...[
       p ? portfoyKarti(p, guncelle) : guncelle && bosKart(guncelle),
+      kalan && kalanKarti(kalan, {
+        ekle: () => varlikPaneliAc({ son: p.son, kalan: kalan.tutar, kaydedince: ciz }),
+        gelirGir: () => gelirPaneliAc({ ...kalan.eksikAy, kaydedince: ciz }),
+      }),
       hedefKarti(hedefler, v.duzenlenir ? (hedef) => hedefDetayiAc({ hedef, hedefler: v.hedefler, varliklar: p ? [p.son] : [], duzenle: hedefleriAc, kaydedince: ciz }) : null),
       o && ozgurlukKarti({ ...o, yillikGider: aylikGider * 12, yaklasan: yaklasan.toplam, kalan: p.toplam - yaklasan.toplam }, () => denemePaneliAc({ toplam: p.toplam, aylikGider, aylik: aylik ?? 0 })),
       ...yaklasanBolumu(yaklasan, secili, (a) => { secili = a; }),
@@ -74,6 +81,15 @@ function portfoyKarti(p, guncelle) {
     p.cekilen ? el('div', { class: 'artis uyari' }, t('varlik.acil', { tutar: para(p.cekilen) })) : null,
     cubuk,
     el('div', { class: 'parca-adlari' }, ...parcalar.map((a) => el('small', { class: 'isaret' }, el('i', { class: a }), t('genel.ayTutar', { ay: t(`varlik.${a}`), tutar: para(p.son[a]) })))));
+}
+
+/** Biten aylardan kalan tutar. Kullanıcı kaydetmeden birikime eklenmez. */
+function kalanKarti({ eksikAy, ...k }, { ekle, gelirGir }) {
+  if (k.tutar === 0) return null;
+  return el('section', { class: 'kart kalan-kart' }, ...(eksikAy
+    ? [el('button', { type: 'button', class: 'kesik-dugme', onclick: gelirGir }, ikon('ekle', 22), t('kalan.gelirGir', { ay: ayAdi(eksikAy.yil, eksikAy.ay) }))]
+    : [el('div', {}, el('small', {}, kalanAdi(k)), el('b', { class: k.tutar < 0 ? 'uyari' : '' }, para(Math.abs(k.tutar)))),
+      el('button', { type: 'button', class: 'hap', onclick: ekle }, t(k.tutar < 0 ? 'kalan.dus' : 'kalan.ekle'))]));
 }
 
 function hedefKarti(hedefler, ac) {

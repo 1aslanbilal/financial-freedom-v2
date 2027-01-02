@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mockOlustur } from '../data/mock.js';
-import { sureAdi } from '../i18n/index.js';
+import { kalanAdi, sureAdi } from '../i18n/index.js';
 import { acilDus, acilHarcamasi, acilHedefi } from '../lib/acil.js';
 import { alimUygula } from '../lib/alim.js';
 import { butceListesi, gelirDagilimi, kategoriGecmisi } from '../lib/butce.js';
 import { ayKaldi, hedefDagit, ozgurluk, sonGelir, yillikGider } from '../lib/hedef.js';
+import { kalanEkle, kalanOzeti } from '../lib/kalan.js';
 import { odemeOzeti } from '../lib/odemeOzeti.js';
 import { portfoyOzeti } from '../lib/portfoy.js';
 import { yaklasanlar } from '../lib/yaklasan.js';
@@ -149,4 +150,39 @@ test('mock: bütçe, birikim ve hedef kaydı', async () => {
   assert.deepEqual([v.butceler.find((b) => b.kategori === 'Ev & Teknoloji').tutar, v.varliklar.at(-1).nakit, v.hedefler.length, v.hedefOrani], [500, 3, 1, 0.3]);
   assert.equal((await m.hedefKaydet({ hedefler: Array(7).fill({ ad: 'x', hedef: 1 }), hedefOrani: 0.3 })).success, false);
   assert.deepEqual(yaklasanlar([], BUGUN), { toplam: 0, aylar: [] });
+});
+
+test('biten aydan kalan: gelir eksi gider, acil fon harcaması katılmaz', () => {
+  const g = [1000, 1000, 1000, ...Array(9).fill(null)];
+  const son = { tarih: '2027-01-02', fon: 5000, hisse: 1000, nakit: 0 };
+  const kayitlar = [harca('2027-01-10', 300), harca('2027-01-20', 50.5), harca('2027-01-25', 200, { aciklama: 'acil fon tamir' }), harca('2027-02-01', 90)];
+  const k = (ek) => kalanOzeti({ varliklar: [son], kayitlar, gelirler: { 2027: g }, bugun: '2027-02-01', ...ek });
+  assert.deepEqual(k(), { ilk: { yil: 2027, ay: 1 }, son: { yil: 2027, ay: 1 }, tutar: 649.5, eksikAy: null });
+  assert.equal(k({ bugun: '2027-01-31' }), null);
+  assert.equal(k({ varliklar: [] }), null);
+  assert.equal(k({ varliklar: [son, { ...son, tarih: '2027-02-01' }] }), null);
+  // Atlanan ay birlikte gelir; geliri eksik ay varsa tutar verilmez.
+  assert.deepEqual([k({ bugun: '2027-03-05' }).tutar, k({ bugun: '2027-03-05' }).son.ay], [1559.5, 2]);
+  assert.deepEqual(k({ bugun: '2027-05-01' }).eksikAy, { yil: 2027, ay: 4 });
+  assert.equal(k({ kayitlar: [harca('2027-01-10', 1200)] }).tutar, -200);
+  // Yıl geçişi
+  assert.equal(kalanOzeti({ varliklar: [{ ...son, tarih: '2026-12-01' }], kayitlar: [harca('2026-12-31', 400)], gelirler: { 2026: Array(12).fill(1000) }, bugun: '2027-01-01' }).tutar, 600);
+});
+
+test('Aldım kaydı ayı kapatmaz, değerler de güncellendiyse kapatır', () => {
+  const g = { 2027: Array(12).fill(1000) };
+  const son = { tarih: '2027-01-02', fon: 5000, hisse: 0, nakit: 0 };
+  const kayitlar = [harca('2027-01-10', 300), harca('2027-01-20', 200, { aciklama: 'acil fon' })];
+  const k = (alim) => kalanOzeti({ varliklar: [son, { tarih: '2027-02-03', hisse: 0, nakit: 0, alim: 900, ...alim }], kayitlar, gelirler: g, bugun: '2027-02-05' });
+  assert.equal(k({ fon: 3900 }).tutar, 700);
+  assert.equal(k({ fon: 4600 }), null);
+});
+
+test('kalan nakde eklenir, eksik önce nakitten düşer', () => {
+  const son = { tarih: '2027-01-02', fon: 500, hisse: 100, nakit: 50.25 };
+  assert.deepEqual(kalanEkle(son, 100.5), { fon: 500, hisse: 100, nakit: 150.75 });
+  assert.deepEqual(kalanEkle(son, -70.25), { fon: 480, hisse: 100, nakit: 0 });
+  assert.deepEqual(kalanEkle(son, -9999), { fon: 0, hisse: 0, nakit: 0 });
+  const ay = (ilk, sonAy, tutar) => kalanAdi({ ilk: { yil: 2026, ay: ilk }, son: { yil: 2026, ay: sonAy }, tutar });
+  assert.deepEqual([ay(10, 10, 5), ay(9, 9, -5)], ['Ekimden kalan', 'Eylülde eksik']);
 });

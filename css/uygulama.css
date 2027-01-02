@@ -346,6 +346,10 @@ small.secili { font-weight: 700; color: var(--ink); }
 .parcalar .fon, .isaret .fon { background: var(--gf); }
 .parcalar .hisse, .isaret .hisse { background: color-mix(in srgb, var(--gf) 45%, var(--sf)); }
 .parcalar .nakit, .isaret .nakit { background: var(--mu); }
+.kalan-kart { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.kalan-kart div { min-width: 0; }
+.kalan-kart b { display: block; white-space: nowrap; font-size: 22px; letter-spacing: -.4px; }
+.kalan-kart .hap { flex: none; background: var(--iv); color: var(--it); }
 .hedef-kart { padding: 18px 8px; }
 .hedef-kart button { justify-content: flex-start; }
 .hedef-kart b { line-height: 1.2; overflow-wrap: anywhere; }
@@ -392,6 +396,7 @@ small.secili { font-weight: 700; color: var(--ink); }
 .panel-hata:empty { min-height: 8px; }
 .tuslu-panel { max-height: 94dvh; }
 .tuslu-panel .tuslar { padding: 6px 0 0; }
+@media (max-height: 700px) { .tuslu-panel .tuslar button { height: 40px; } }
 .tuslar + .ana-dugme { margin-top: 8px; }
 .anahtar-alani + .panel-tutar { margin-top: 18px; }
 .panel .detay { margin-top: 14px; padding-bottom: 0; }

@@ -56,6 +56,12 @@ export const ayKisa = (ay) => ayKisaBicimi(2000, ay, 1);
 export const kisaAyYil = (yil, ay) => kisaAyYilBicimi(yil, ay, 1);
 /** "Aralıkta" */
 export const aydaAdi = (ay) => t('ay.bulunma', { ay });
+/** Birikime eklenmemiş ayların başlığı: "Ocaktan kalan", "Ocak–Mart, eksik" */
+export const kalanAdi = ({ ilk, son, tutar }) => {
+  const tur = tutar < 0 ? 'eksik' : 'artan';
+  return ilk.yil === son.yil && ilk.ay === son.ay ? t(`kalan.${tur}`, { ay: ilk.ay })
+    : t(`kalan.${tur}Cok`, { ilk: ayAdi(ilk.yil, ilk.ay), son: ayAdi(son.yil, son.ay) });
+};
 /** "2 yıl 7 ay" */
 export const sureAdi = (ay) => [[Math.floor(ay / 12), 'sure.yil'], [ay % 12, 'sure.ay']]
   .filter(([n]) => n).map(([n, anahtar]) => t(anahtar, { n })).join(' ');

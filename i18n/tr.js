@@ -12,6 +12,8 @@ export function iyelikEki(n) {
 
 const AYDA = ['Ocakta', 'Şubatta', 'Martta', 'Nisanda', 'Mayısta', 'Haziranda', 'Temmuzda', 'Ağustosta', 'Eylülde', 'Ekimde', 'Kasımda', 'Aralıkta'];
 
+const AYDAN = ['Ocaktan', 'Şubattan', 'Marttan', 'Nisandan', 'Mayıstan', 'Hazirandan', 'Temmuzdan', 'Ağustostan', 'Eylülden', 'Ekimden', 'Kasımdan', 'Aralıktan'];
+
 export const YEREL = 'tr-TR';
 
 export default {
@@ -184,6 +186,14 @@ export default {
   'varlik.nakit': 'Nakit',
   'varlik.acil': 'Acil fondan {tutar} harcandı',
   'varlik.ayda': '{tutar} {ayda}',
+  'kalan.artan': ({ ay }) => `${AYDAN[ay - 1]} kalan`,
+  'kalan.eksik': ({ ay }) => `${AYDA[ay - 1]} eksik`,
+  'kalan.artanCok': '{ilk}–{son}, kalan',
+  'kalan.eksikCok': '{ilk}–{son}, eksik',
+  'kalan.ekle': 'Birikime ekle',
+  'kalan.dus': 'Birikimden düş',
+  'kalan.not': 'Fona veya hisseye aktardığını nakitten düş',
+  'kalan.gelirGir': '{ay} gelirini gir',
   'kapanis.baslik': '{ay} kapandı',
   'kapanis.grafik': 'Son altı ayda biriken',
   'kapanis.ayda': 'Ayda biriken',
