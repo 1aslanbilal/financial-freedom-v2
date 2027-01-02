@@ -1,5 +1,5 @@
 // Önce ağ, olmazsa önbellek: yeni sürüm hemen gelir, çevrimdışıyken uygulama yine açılır.
-const ONBELLEK = 'harcama-v2-kabuk-3';
+const ONBELLEK = 'harcama-v2-kabuk-4';
 const BEKLEME_MS = 3000;
 const DOSYALAR = [
   './', 'manifest.webmanifest', 'tema.js', 'app.js', 'css/uygulama.css',

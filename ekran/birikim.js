@@ -78,11 +78,12 @@ function portfoyKarti(p, guncelle) {
 
 function hedefKarti(hedefler, ac) {
   if (!hedefler.length) return null;
-  return el('section', { class: 'kart izgara-uc hedef-kart', 'aria-label': t('hedefler.baslik') }, ...hedefler.map((h) => {
+  const dortlu = hedefler.length === 4; // dördü tek satıra sığar, çizimler küçülür
+  return el('section', { class: dortlu ? 'kart izgara-uc hedef-kart dortlu' : 'kart izgara-uc hedef-kart', 'aria-label': t('hedefler.baslik') }, ...hedefler.map((h) => {
     const alt = h.durum === 'hazir' ? t('hedefler.hazir') : h.tarih ? kisaAyYil(h.tarih.yil, h.tarih.ay) : yuzde(h.pay);
     return el('button', { type: 'button', disabled: !ac, onclick: () => ac(h),
       'aria-label': t('hedefler.ses', { ad: h.ad, biriken: para(h.biriken), hedef: para(h.hedef), durum: alt }) },
-    hedefCizimi(h.ad, h.pay), el('b', {}, h.ad), el('small', { class: h.durum === 'hazir' ? 'iyi' : '' }, alt));
+    hedefCizimi(h.ad, h.pay, dortlu ? 60 : undefined), el('b', {}, h.ad), el('small', { class: h.durum === 'hazir' ? 'iyi' : '' }, alt));
   }));
 }
 
